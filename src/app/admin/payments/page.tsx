@@ -21,7 +21,7 @@ export default function AdminPaymentsPage() {
   async function load() {
     if (!supabase) return;
     const {data:{user}}=await supabase.auth.getUser();
-    if(!user){router.replace("/login");return;}
+    if(!user){router.replace("/staff/login");return;}
     const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();
     if(profile?.role!=="admin" && profile?.role!=="owner"){setError("هذه الصفحة مخصصة للإدارة فقط.");return;}
     const [r,m]=await Promise.all([

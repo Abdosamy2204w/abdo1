@@ -542,3 +542,21 @@ for insert to authenticated with check (
   and exists(select 1 from public.assignments a where a.id=assignment_id and a.is_published
     and (a.due_at is null or a.due_at>=now()) and public.has_course_access(a.course_id))
 );
+
+
+-- A payment request can only reference a proof uploaded into the submitter's folder.
+drop policy if exists "Students create own manual payment requests" on public.manual_payment_requests;
+create policy "Students create own manual payment requests" on public.manual_payment_requests
+for insert to authenticated with check (
+  student_id=auth.uid()
+  and status='pending' and reviewed_by is null and reviewed_at is null
+  and receipt_path like auth.uid()::text || '/%'
+  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='student')
+  and (
+    (target_type='teacher_page' and exists(select 1 from public.teacher_profiles tp
+      where tp.user_id=target_id and tp.page_access_fee=amount and tp.page_access_fee>0))
+    or
+    (target_type='course' and exists(select 1 from public.courses c
+      where c.id=target_id and c.price=amount and c.price>0 and c.is_published))
+  )
+);

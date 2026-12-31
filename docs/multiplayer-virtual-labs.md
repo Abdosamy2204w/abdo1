@@ -50,3 +50,14 @@ Apply migration `202612310004_multiplayer_virtual_labs.sql` after the existing m
 - Do not invent video URLs or show unrelated placeholder videos. If no teacher video is assigned, show a clear "شرح المدرس لم يُضف بعد" state and keep the simulation available.
 - Video access must follow the same course entitlement rules as the lesson/course. Do not expose private storage URLs or paid content to unauthorized users.
 - Store video metadata against the experiment/course (provider or storage asset ID, title, captions, visibility); use a supported player/embed strategy and validate allowed providers/URLs.
+
+
+## Teacher video assignment implementation
+- Migration `202612310005_experiment_teacher_videos.sql` creates the course-to-experiment assignment table after migrations 001–004.
+- Teachers assign an existing video lesson from one of their courses to a supported experiment in the teacher dashboard.
+- The experiment page queries only assignments visible under `public.has_course_access`; paid-course entitlement remains enforced by database RLS.
+- Private `storage://course-videos/...` assets are opened with short-lived signed URLs after the storage access policy authorizes the request. YouTube and Vimeo links use privacy-enhanced embeds; other HTTPS URLs open as links unless they are direct supported video files.
+- The experiment page now has a screen-style teacher-video panel and modal player. Each student's playback state is local to that browser session.
+
+## Remaining world integration
+The screen-style player is currently integrated into the experiment page, not yet modeled as a walk-up physical screen inside a fully built 3D experiment room. The world hub still routes to experiment pages; room interiors, avatar presence, synchronized experiment state, and in-world screen interaction remain implementation work. Do not describe multiplayer as live until the client Presence/Broadcast integration and end-to-end tests are complete.

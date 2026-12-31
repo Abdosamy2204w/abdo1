@@ -560,3 +560,24 @@ for insert to authenticated with check (
       where c.id=target_id and c.price=amount and c.price>0 and c.is_published))
   )
 );
+
+
+-- The teacher fee check uses a SECURITY DEFINER accessor so RLS does not hide
+-- the fee from a student who is intentionally requesting access.
+drop policy if exists "Students create own manual payment requests" on public.manual_payment_requests;
+create policy "Students create own manual payment requests" on public.manual_payment_requests
+for insert to authenticated with check (
+  student_id=auth.uid()
+  and status='pending' and reviewed_by is null and reviewed_at is null
+  and receipt_path like auth.uid()::text || '/%'
+  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='student')
+  and (
+    (target_type='teacher_page' and exists(
+      select 1 from public.get_teacher_page_access(target_id) gate
+      where gate.access_fee=amount and gate.access_fee>0
+    ))
+    or
+    (target_type='course' and exists(select 1 from public.courses c
+      where c.id=target_id and c.price=amount and c.price>0 and c.is_published))
+  )
+);

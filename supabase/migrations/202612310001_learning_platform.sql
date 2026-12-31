@@ -464,3 +464,142 @@ grant insert, update, delete on public.teacher_profiles, public.courses,
 grant insert, update on public.discussion_questions to authenticated;
 grant insert on public.discussion_replies to authenticated;
 grant insert, update, delete on public.curriculum_experiments to authenticated;
+
+
+-- Public teacher names are visible, while student profiles remain private.
+drop policy if exists "Teacher names are public" on public.profiles;
+create policy "Teacher names are public" on public.profiles
+for select to anon, authenticated using (role = 'teacher');
+
+-- Return lesson metadata and prerequisite status without exposing the video URL.
+create or replace function public.get_section_lessons(p_section_id uuid)
+returns table(lesson_id uuid, lesson_title text, description text, quiz_id uuid, quiz_title text, is_unlocked boolean, course_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select l.id, l.title, l.description, l.unlock_quiz_id, q.title,
+    (l.unlock_quiz_id is null or exists (
+      select 1 from public.quiz_attempts a
+      where a.quiz_id = l.unlock_quiz_id and a.student_id = auth.uid() and a.passed
+    )) as is_unlocked,
+    c.id
+  from public.lessons l
+  join public.course_sections s on s.id = l.section_id
+  join public.courses c on c.id = s.course_id
+  left join public.quizzes q on q.id = l.unlock_quiz_id
+  where s.id = p_section_id
+    and (c.is_published or c.teacher_id = auth.uid() or public.is_admin())
+  order by l.position;
+$$;
+
+create or replace function public.get_lesson_gate(p_lesson_id uuid)
+returns table(lesson_id uuid, lesson_title text, description text, quiz_id uuid, quiz_title text, is_unlocked boolean, course_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select l.id, l.title, l.description, l.unlock_quiz_id, q.title,
+    (l.unlock_quiz_id is null or exists (
+      select 1 from public.quiz_attempts a
+      where a.quiz_id = l.unlock_quiz_id and a.student_id = auth.uid() and a.passed
+    )) as is_unlocked,
+    c.id
+  from public.lessons l
+  join public.course_sections s on s.id = l.section_id
+  join public.courses c on c.id = s.course_id
+  left join public.quizzes q on q.id = l.unlock_quiz_id
+  where l.id = p_lesson_id
+    and (c.is_published or c.teacher_id = auth.uid() or public.is_admin())
+  limit 1;
+$$;
+
+create table if not exists public.assignments (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references public.courses(id) on delete cascade,
+  teacher_id uuid not null references public.profiles(id) on delete restrict,
+  title text not null,
+  description text not null default '',
+  grade_level text not null check (grade_level in (
+    'grade_4_primary','grade_5_primary','grade_6_primary',
+    'grade_1_preparatory','grade_2_preparatory','grade_3_preparatory',
+    'grade_1_secondary','grade_2_secondary','grade_3_secondary'
+  )),
+  due_at timestamptz,
+  max_score numeric(7,2) not null default 100 check (max_score > 0),
+  is_published boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.assignment_submissions (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid not null references public.assignments(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  answer_text text not null default '',
+  file_url text,
+  score numeric(7,2),
+  feedback text,
+  graded_at timestamptz,
+  submitted_at timestamptz not null default now(),
+  unique (assignment_id, student_id)
+);
+
+create index if not exists assignments_grade_publish_idx
+  on public.assignments(grade_level, is_published, created_at desc);
+create index if not exists submissions_assignment_idx
+  on public.assignment_submissions(assignment_id, submitted_at desc);
+
+alter table public.assignments enable row level security;
+alter table public.assignment_submissions enable row level security;
+
+create policy "Published assignments are visible" on public.assignments
+for select to anon, authenticated using (
+  is_published or teacher_id = auth.uid() or public.is_admin()
+);
+create policy "Teachers manage their assignments" on public.assignments
+for all to authenticated using (
+  teacher_id = auth.uid() and exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'teacher'
+  )
+) with check (
+  teacher_id = auth.uid() and exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'teacher'
+  )
+);
+create policy "Admins manage assignments" on public.assignments
+for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy "Students view own submissions and teachers view course submissions"
+on public.assignment_submissions for select to authenticated using (
+  student_id = auth.uid() or exists (
+    select 1 from public.assignments a where a.id = assignment_id
+      and (a.teacher_id = auth.uid() or public.is_admin())
+  )
+);
+create policy "Students submit own assignment" on public.assignment_submissions
+for insert to authenticated with check (
+  student_id = auth.uid() and exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'student'
+  ) and exists (
+    select 1 from public.assignments a where a.id = assignment_id and a.is_published
+      and (a.due_at is null or a.due_at >= now())
+  )
+);
+create policy "Students edit own ungraded submission" on public.assignment_submissions
+for update to authenticated using (
+  student_id = auth.uid() and graded_at is null
+) with check (student_id = auth.uid() and graded_at is null);
+create policy "Teachers grade course submissions" on public.assignment_submissions
+for update to authenticated using (
+  exists (select 1 from public.assignments a where a.id = assignment_id and a.teacher_id = auth.uid())
+) with check (
+  exists (select 1 from public.assignments a where a.id = assignment_id and a.teacher_id = auth.uid())
+);
+
+grant execute on function public.get_section_lessons(uuid) to anon, authenticated;
+grant execute on function public.get_lesson_gate(uuid) to anon, authenticated;
+grant select on public.assignments to anon, authenticated;
+grant select, insert, update, delete on public.assignments to authenticated;
+grant select, insert, update on public.assignment_submissions to authenticated;

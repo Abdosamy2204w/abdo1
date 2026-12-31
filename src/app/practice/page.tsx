@@ -83,6 +83,7 @@ export default function PracticePage() {
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous data loading or timer submission
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- submit only after the countdown reaches zero
     if (selected && questions.length > 0 && remainingSeconds === 0 && !result && !submitting) void submitQuiz(true);
   }, [remainingSeconds, selected, questions.length, result, submitting]);
 

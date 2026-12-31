@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type Mode = "boyle" | "charles" | "ideal-gas" | "solubility" | "titration" | "stoichiometry" | "activation" | "electrochemistry" | "molarity" | "yield" | "partial-pressure" | "dilution" | "composition" | "isotopes" | "equilibrium" | "buffer" | "electron-config";
+type Mode = "boyle" | "charles" | "ideal-gas" | "solubility" | "titration" | "stoichiometry" | "activation" | "electrochemistry" | "molarity" | "yield" | "partial-pressure" | "dilution" | "composition" | "isotopes" | "equilibrium" | "buffer" | "electron-config" | "graham" | "kinetics" | "purity" | "solubility-product" | "mass-mole";
 const definitions: Record<Mode,{title:string;intro:string;a:string;aUnit:string;aMin:number;aMax:number;b:string;bUnit:string;bMin:number;bMax:number;formula:string}> = {
  boyle:{title:"قانون بويل للغازات",intro:"ثبّت درجة الحرارة وغيّر الضغط لتلاحظ كيف يتغير حجم كمية محددة من الغاز.",a:"الضغط الابتدائي",aUnit:"kPa",aMin:50,aMax:300,b:"الضغط النهائي",bUnit:"kPa",bMin:50,bMax:300,formula:"P₁V₁ = P₂V₂"},
  charles:{title:"قانون شارل",intro:"عند ثبوت الضغط، يتناسب حجم الغاز طردياً مع درجة حرارته المطلقة بالكلفن.",a:"الحجم الابتدائي",aUnit:"لتر",aMin:1,aMax:20,b:"درجة الحرارة النهائية",bUnit:"K",bMin:150,bMax:600,formula:"V₁ ÷ T₁ = V₂ ÷ T₂ (T₁ = 300 K)"},
@@ -20,7 +20,12 @@ const definitions: Record<Mode,{title:string;intro:string;a:string;aUnit:string;
  isotopes:{title:"متوسط الكتلة الذرية للنظائر",intro:"غيّر كتل نظيرين ونسبة وفرة النظير الأول لحساب المتوسط الوزني للكتلة الذرية.",a:"كتلة النظير الأول",aUnit:"u",aMin:10,aMax:100,b:"وفرة النظير الأول",bUnit:"%",bMin:1,bMax:99,formula:"الكتلة المتوسطة = Σ(كتلة النظير × وفرة النظير)"},
  equilibrium:{title:"حاصل التفاعل والاتزان",intro:"قارن حاصل التفاعل Q بثابت الاتزان K لتحديد اتجاه التغير المتوقع نحو الاتزان.",a:"حاصل التفاعل Q × 10",aUnit:"",aMin:1,aMax:200,b:"ثابت الاتزان K × 10",bUnit:"",bMin:1,bMax:200,formula:"Q < K: الاتجاه نحو النواتج ؛ Q > K: نحو المتفاعلات"},
  buffer:{title:"المحاليل المنظمة",intro:"غيّر نسبة القاعدة المرافقة إلى الحمض الضعيف لتقدير pH لمحلول منظم افتراضي.",a:"نسبة القاعدة إلى الحمض × 10",aUnit:"",aMin:1,aMax:100,b:"قيمة pKa × 10",bUnit:"",bMin:20,bMax:80,formula:"pH = pKa + log([A⁻]/[HA])"},
- "electron-config":{title:"التوزيع الإلكتروني المبسط",intro:"غيّر العدد الذري لعنصر افتراضي من العناصر الأولى وشاهد توزيع الإلكترونات على مستويات الطاقة.",a:"العدد الذري",aUnit:"إلكترون",aMin:1,aMax:20,b:"الشحنة",bUnit:"شحنة موجبة × 1",bMin:0,bMax:3,formula:"توزيع مبسط للمستويات: 2 ، 8 ، 8"}
+ "electron-config":{title:"التوزيع الإلكتروني المبسط",intro:"غيّر العدد الذري لعنصر افتراضي من العناصر الأولى وشاهد توزيع الإلكترونات على مستويات الطاقة.",a:"العدد الذري",aUnit:"إلكترون",aMin:1,aMax:20,b:"الشحنة",bUnit:"شحنة موجبة × 1",bMin:0,bMax:3,formula:"توزيع مبسط للمستويات: 2 ، 8 ، 8"},
+ graham:{title:"قانون جراهام للانتشار",intro:"قارن سرعة انتشار غازين وفق الجذر التربيعي العكسي للكتلة المولية.",a:"الكتلة المولية للغاز الأول",aUnit:"g/mol",aMin:2,aMax:200,b:"الكتلة المولية للغاز الثاني",bUnit:"g/mol",bMin:2,bMax:200,formula:"r₁/r₂ = √(M₂/M₁)"},
+ kinetics:{title:"رتبة التفاعل وسرعته",intro:"غيّر التركيز وثابت سرعة افتراضي لتقدير سرعة تفاعل من الرتبة الأولى.",a:"تركيز المتفاعل",aUnit:"mol/L × 10",aMin:1,aMax:100,b:"ثابت السرعة",bUnit:"× 100",bMin:1,bMax:100,formula:"rate = k[A]"},
+ purity:{title:"النقاوة المئوية",intro:"قارن كتلة المادة النقية بكتلة العينة الكلية لحساب نسبة النقاوة.",a:"كتلة المادة النقية",aUnit:"g",aMin:1,aMax:100,b:"كتلة العينة",bUnit:"g",bMin:100,bMax:200,formula:"% النقاوة = كتلة النقي ÷ كتلة العينة × 100"},
+ "solubility-product":{title:"حاصل الإذابة Ksp",intro:"غيّر تركيز الأيونات في محلول ملح افتراضي من النوع AB لمقارنة حاصل الأيونات بحاصل الإذابة.",a:"تركيز A⁺",aUnit:"mol/L × 100",aMin:1,aMax:100,b:"تركيز B⁻",bUnit:"mol/L × 100",bMin:1,bMax:100,formula:"Qsp = [A⁺][B⁻] ؛ قارن Qsp بـ Ksp افتراضي = 0.001"},
+ "mass-mole":{title:"التحويل بين الكتلة والمول",intro:"غيّر كتلة العينة والكتلة المولية لحساب عدد المولات.",a:"كتلة العينة",aUnit:"g",aMin:1,aMax:500,b:"الكتلة المولية",bUnit:"g/mol",bMin:1,bMax:250,formula:"n = m ÷ M"}
 
 };
 
@@ -45,6 +50,11 @@ export default function ChemistryDiscoverySimulation({mode}:{mode:Mode}) {
    case "equilibrium":return [{label:"مقارنة Q و K",value:a===b?"عند الاتزان":a<b?"يتجه نحو النواتج":"يتجه نحو المتفاعلات",unit:""},{label:"النسبة Q/K",value:(a/b).toFixed(2),unit:""}];
    case "buffer":return [{label:"الرقم الهيدروجيني pH",value:(b/10+Math.log10(a/10)).toFixed(2),unit:""},{label:"نسبة القاعدة إلى الحمض",value:(a/10).toFixed(1),unit:""}];
    case "electron-config":{const electrons=Math.max(0,a-b);const shells=[Math.min(2,electrons),Math.min(8,Math.max(0,electrons-2)),Math.min(8,Math.max(0,electrons-10)),Math.max(0,electrons-18)];return [{label:"توزيع الإلكترونات",value:shells.join(" ، "),unit:"من الداخل للخارج"},{label:"عدد الإلكترونات",value:String(electrons),unit:"إلكترون"}];}
+   case "graham":return [{label:"نسبة سرعة انتشار الغاز الأول للثاني",value:Math.sqrt(b/a).toFixed(3),unit:"نسبة"},{label:"الأسرع انتشاراً",value:a<b?"الغاز الأول":"الغاز الثاني",unit:"وفق الكتل المولية"}];
+   case "kinetics":return [{label:"سرعة التفاعل",value:((a/10)*(b/100)).toFixed(3),unit:"وحدة تركيز/زمن"},{label:"رتبة التفاعل",value:"الأولى",unit:"في النموذج"}];
+   case "purity":return [{label:"النقاوة المئوية",value:(a/b*100).toFixed(2),unit:"%"},{label:"كتلة الشوائب",value:(b-a).toFixed(1),unit:"g"}];
+   case "solubility-product":{const q=(a/100)*(b/100);return [{label:"حاصل الأيونات Qsp",value:q.toFixed(4),unit:"mol²/L²"},{label:"حالة المحلول",value:q>0.001?"فوق مشبع وفق Ksp المفترض":"غير متجاوز لقيمة Ksp المفترضة",unit:""}];}
+   case "mass-mole":return [{label:"عدد المولات",value:(a/b).toFixed(4),unit:"mol"},{label:"كتلة العينة",value:String(a),unit:"g"}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

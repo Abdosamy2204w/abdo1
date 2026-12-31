@@ -626,3 +626,23 @@ grant select on public.profiles to anon;
 
 -- is_admin() is used by read policies that also apply to public visitors.
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- Only admins can approve curriculum records; teachers can submit records
+-- into the review queue but cannot mark their own entries as verified.
+drop policy if exists "Staff manage curriculum experiments" on public.curriculum_experiments;
+create policy "Staff submit curriculum experiments for review"
+on public.curriculum_experiments for insert to authenticated
+with check (public.is_staff() and verification_status = 'needs_review');
+create policy "Admins manage curriculum experiments"
+on public.curriculum_experiments for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Teachers grade course submissions" on public.assignment_submissions;
+create policy "Teachers and admins grade submissions" on public.assignment_submissions
+for update to authenticated using (
+  exists (select 1 from public.assignments a where a.id = assignment_id
+    and (a.teacher_id = auth.uid() or public.is_admin()))
+) with check (
+  exists (select 1 from public.assignments a where a.id = assignment_id
+    and (a.teacher_id = auth.uid() or public.is_admin()))
+);

@@ -1,3 +1,4 @@
+import Link from "next/link";
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -94,8 +95,8 @@ export default function PracticePage() {
   return <main dir="rtl" className="min-h-screen bg-slate-50 px-4 py-8 text-slate-800">
     <div className="mx-auto max-w-5xl">
       <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
-        <div><a href="/" className="text-sm font-bold text-teal-700">← الرئيسية</a><h1 className="mt-2 text-3xl font-black">التدريب والاختبارات</h1><p className="mt-2 text-sm text-slate-500">حل اختبارات كورساتك وشوف نتيجتك وتقدمك.</p></div>
-        <a href="/courses" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">تصفح الكورسات</a>
+        <div><Link href="/" className="text-sm font-bold text-teal-700">← الرئيسية</Link><h1 className="mt-2 text-3xl font-black">التدريب والاختبارات</h1><p className="mt-2 text-sm text-slate-500">حل اختبارات كورساتك وشوف نتيجتك وتقدمك.</p></div>
+        <Link href="/courses" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">تصفح الكورسات</Link>
       </header>
       {grade && <p className="mb-4 text-sm text-slate-500">المحتوى المعروض لصفك: <b>{gradeLabel(grade)}</b></p>}
       {error && <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}

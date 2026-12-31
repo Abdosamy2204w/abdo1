@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type Mode = "enzyme" | "inheritance" | "selection" | "ecosystem" | "transpiration" | "population" | "respiration" | "immunity" | "foodweb" | "homeostasis" | "succession" | "biodiversity" | "nitrogen" | "dihybrid" | "inhibition" | "pyramid" | "bacterial" | "photosynthesis" | "hardy-weinberg" | "mutation";
+type Mode = "enzyme" | "inheritance" | "selection" | "ecosystem" | "transpiration" | "population" | "respiration" | "immunity" | "foodweb" | "homeostasis" | "succession" | "biodiversity" | "nitrogen" | "dihybrid" | "inhibition" | "pyramid" | "bacterial" | "photosynthesis" | "hardy-weinberg" | "mutation"|"water-cycle"|"plant-transport"|"cell-cycle"|"decomposition"|"ecosystem-footprint";
 const definitions:Record<Mode,{title:string;intro:string;a:string;amin:number;amax:number;b:string;bmin:number;bmax:number;formula:string}> = {
  enzyme:{title:"نشاط الإنزيمات",intro:"استكشف أثر درجة الحرارة ودرجة الحموضة في النشاط النسبي لإنزيم افتراضي، مع وجود قيمة مثلى لكل عامل.",a:"درجة الحرارة °C",amin:0,amax:80,b:"الرقم الهيدروجيني",bmin:1,bmax:14,formula:"النشاط النسبي يتناقص كلما ابتعدت الظروف عن القيم المثلى"},
  inheritance:{title:"الوراثة ومربع بانيت",intro:"غيّر احتمال انتقال الأليل السائد من كل والد، وشاهد النسب المتوقعة للأنماط الجينية في نموذج مبسط.",a:"احتمال الأليل السائد من الوالد الأول %",amin:0,amax:100,b:"احتمال الأليل السائد من الوالد الثاني %",bmin:0,bmax:100,formula:"احتمالات النسل تُحسب بضرب احتمالات انتقال الأليلات"},
@@ -23,7 +23,12 @@ const definitions:Record<Mode,{title:string;intro:string;a:string;amin:number;am
  bacterial:{title:"نمو جماعة بكتيرية",intro:"استخدم نموذج نمو أسي مبسط لمقارنة أثر معدل الانقسام والزمن في حجم جماعة افتراضية.",a:"معدل النمو لكل ساعة %",amin:1,amax:100,b:"الزمن بالساعات",bmin:1,bmax:24,formula:"N(t) = N₀ × (1 + r)^t"},
  photosynthesis:{title:"العوامل المحددة للبناء الضوئي",intro:"غيّر شدة الضوء وتركيز ثاني أكسيد الكربون لمقارنة معدل البناء الضوئي النسبي وفق نموذج العامل المحدد.",a:"شدة الضوء %",amin:0,amax:100,b:"ثاني أكسيد الكربون %",bmin:0,bmax:100,formula:"المعدل النسبي يتحدد بالعامل الأقل توافراً في النموذج"},
  "hardy-weinberg":{title:"اتزان هاردي واينبرج",intro:"غيّر تكرار الأليل السائد p واحسب تكرارات الأنماط الجينية المتوقعة في مجتمع مثالي.",a:"تكرار الأليل p %",amin:0,amax:100,b:"حجم العينة الافتراضي",bmin:100, bmax:10000,formula:"p² + 2pq + q² = 1"},
- mutation:{title:"تكرار الطفرات الوراثية",intro:"استكشف أثر معدل حدوث طفرة وعدد الأجيال في تغير تكرار أليل افتراضي بنموذج مبسط.",a:"معدل الطفرة لكل جيل %",amin:0,amax:10,b:"عدد الأجيال",bmin:1,bmax:100,formula:"التغير التراكمي التقريبي يعتمد على معدل الطفرة وعدد الأجيال"}
+ mutation:{title:"تكرار الطفرات الوراثية",intro:"استكشف أثر معدل حدوث طفرة وعدد الأجيال في تغير تكرار أليل افتراضي بنموذج مبسط.",a:"معدل الطفرة لكل جيل %",amin:0,amax:10,b:"عدد الأجيال",bmin:1,bmax:100,formula:"التغير التراكمي التقريبي يعتمد على معدل الطفرة وعدد الأجيال"},
+ "water-cycle":{title:"دورة الماء في الطبيعة",intro:"قارن أثر التبخر والتكاثف في حركة الماء بين سطح الأرض والغلاف الجوي وفق نموذج تعليمي مبسط.",a:"مؤشر التبخر %",amin:1,amax:100,b:"مؤشر التكاثف %",bmin:1,bmax:100,formula:"صافي انتقال الماء للغلاف الجوي = التبخر − التكاثف"},
+ "plant-transport":{title:"نقل الماء في النبات",intro:"غيّر قوة السحب الناتجة عن النتح وتوفر الماء في التربة لمقارنة مؤشر انتقال الماء داخل النبات.",a:"قوة السحب بالنتح %",amin:1,amax:100,b:"توفر الماء %",bmin:1,bmax:100,formula:"مؤشر النقل = قوة السحب × توفر الماء"},
+ "cell-cycle":{title:"دورة الخلية ومراحلها",intro:"قارن نسبة زمن الطور البيني وزمن الانقسام في دورة خلية افتراضية.",a:"نسبة الطور البيني %",amin:1,amax:99,b:"زمن الدورة الكلي ساعة",bmin:1,bmax:100,formula:"زمن الطور البيني = زمن الدورة × نسبة الطور البيني"},
+ decomposition:{title:"تحلل المواد العضوية",intro:"استكشف أثر نشاط المحللات والظروف البيئية في معدل تحلل مادة عضوية افتراضية.",a:"نشاط المحللات %",amin:1,amax:100,b:"ملاءمة الظروف البيئية %",bmin:1,bmax:100,formula:"مؤشر التحلل = نشاط المحللات × ملاءمة الظروف"},
+ "ecosystem-footprint":{title:"البصمة البيئية وتجدد الموارد",intro:"قارن معدل استهلاك الموارد بمعدل تجددها لتقدير الضغط النسبي على النظام البيئي.",a:"استهلاك الموارد %",amin:1,amax:100,b:"معدل تجدد الموارد %",bmin:1,bmax:100,formula:"الضغط الصافي = الاستهلاك − التجدد"}
 };
 export default function BiologyDiscoverySimulation({mode}:{mode:Mode}) {
  const d=definitions[mode];const [a,setA]=useState(Math.round((d.amin+d.amax)/2));const [b,setB]=useState(Math.round((d.bmin+d.bmax)/2));
@@ -49,6 +54,11 @@ export default function BiologyDiscoverySimulation({mode}:{mode:Mode}) {
    case "photosynthesis":return [{label:"معدل البناء الضوئي النسبي",value:Math.min(a,b).toFixed(1),unit:"% من الحد الأعلى"},{label:"العامل المحدد",value:a===b?"كلاهما متساوي":a<b?"شدة الضوء":"ثاني أكسيد الكربون",unit:""}];
    case "hardy-weinberg":{const p=a/100,q=1-p;return [{label:"النمط السائد متماثل الزيجوت p²",value:(p*p*100).toFixed(2),unit:"%"},{label:"النمط غير متماثل الزيجوت 2pq",value:(2*p*q*100).toFixed(2),unit:"%"},{label:"النمط المتنحي متماثل الزيجوت q²",value:(q*q*100).toFixed(2),unit:"%"}];}
    case "mutation":return [{label:"التغير التراكمي التقريبي",value:(100*(1-Math.pow(1-a/100,b))).toFixed(2),unit:"%"},{label:"عدد الأجيال",value:String(b),unit:"جيل"}];
+   case "water-cycle":return [{label:"صافي انتقال الماء للغلاف الجوي",value:(a-b).toFixed(1),unit:"وحدة نسبية"},{label:"حالة النموذج",value:a>b?"تبخر صافٍ":a<b?"تكاثف صافٍ":"اتزان",unit:""}];
+   case "plant-transport":return [{label:"مؤشر نقل الماء",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"العامل الأقل",value:a<b?"قوة السحب":"توفر الماء",unit:""}];
+   case "cell-cycle":return [{label:"زمن الطور البيني",value:(a*b/100).toFixed(2),unit:"ساعة"},{label:"زمن الانقسام",value:(b*(1-a/100)).toFixed(2),unit:"ساعة"}];
+   case "decomposition":return [{label:"مؤشر التحلل",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"العامل البيئي",value:String(b),unit:"% ملاءمة"}];
+   case "ecosystem-footprint":return [{label:"الضغط الصافي على الموارد",value:(a-b).toFixed(1),unit:"نقطة نسبية"},{label:"حالة الموارد",value:a>b?"استهلاك أعلى من التجدد":a<b?"التجدد أعلى من الاستهلاك":"توازن",unit:""}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

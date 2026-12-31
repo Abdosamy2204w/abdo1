@@ -21,7 +21,7 @@ export default function AdminUsersPage() {
   useEffect(()=>{void(async()=>{
     if(!supabase)return;
     const {data:{user}}=await supabase.auth.getUser();
-    if(!user){router.replace("/login");return;}
+    if(!user){router.replace("/staff/login");return;}
     const {data}=await supabase.from("profiles").select("role").eq("id",user.id).single();
     if(data?.role!=="admin" && data?.role!=="owner")setError("هذه الصفحة مخصصة لحسابات الإدارة.");
     else setIsOwner(data.role==="owner");

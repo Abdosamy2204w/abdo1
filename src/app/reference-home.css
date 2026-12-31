@@ -56,3 +56,8 @@
   .edu-course-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .edu-subject-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Direct access to the immersive 3D world */
+.edu-btn-world{background:linear-gradient(115deg,#064b2c,#0d7540);border:1px solid #2c9b5b;box-shadow:0 10px 24px #064b2c2b}
+.edu-btn-world:hover{background:linear-gradient(115deg,#053d24,#086238)}
+@media(max-width:680px){.edu-btn-world{flex:1 1 100%}}

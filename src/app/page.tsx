@@ -136,6 +136,7 @@ export default function HomePage() {
             <Link href="/courses">الكورسات</Link>
             <Link href="/practice">الاختبارات</Link>
             <Link href="/labs">المعامل</Link>
+            <Link href="/labs/world" aria-label="الدخول إلى العالم الافتراضي">العالم الافتراضي 3D</Link>
           </nav>
           <div className="edu-actions">
             <Link href="/login" className="edu-login">تسجيل الدخول</Link>
@@ -155,6 +156,7 @@ export default function HomePage() {
             </p>
             <div className="edu-hero-actions">
               <Link href="/courses" className="edu-btn">اكتشف الكورسات ←</Link>
+              <Link href="/labs/world" className="edu-btn edu-btn-world">🎮 ادخل العالم الافتراضي</Link>
               <Link href="/teachers" className="edu-btn edu-btn-outline">شوف المدرسين</Link>
             </div>
             <div className="edu-proof">

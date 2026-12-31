@@ -9,12 +9,12 @@ import * as THREE from "three";
 type Lab = { title: string; subtitle: string; href: string; color: string; position: [number, number, number] };
 
 const labs: Lab[] = [
-  { title: "معمل الكيمياء", subtitle: "التفاعلات والجزيئات", href: "/labs/chemistry", color: "#22d3ee", position: [-7, 0, -5] },
-  { title: "معمل الفيزياء", subtitle: "الحركة والطاقة والضوء", href: "/labs/physics", color: "#f59e0b", position: [-2.5, 0, -10] },
-  { title: "معمل الأحياء", subtitle: "الخلية والوراثة", href: "/labs/biology", color: "#34d399", position: [3, 0, -10] },
-  { title: "معمل التشريح", subtitle: "أجهزة جسم الإنسان", href: "/labs/anatomy", color: "#fb7185", position: [7, 0, -5] },
-  { title: "معمل العلوم", subtitle: "الأرض والفضاء", href: "/labs/general-science", color: "#a78bfa", position: [7, 0, 3] },
-  { title: "استوديو النماذج 3D", subtitle: "استكشاف المجسمات", href: "/labs/models-3d", color: "#60a5fa", position: [-7, 0, 3] },
+  { title: "معمل الكيمياء", subtitle: "التفاعلات والجزيئات", href: "/labs/chemistry", color: "#10b981", position: [-7, 0, -5] },
+  { title: "معمل الفيزياء", subtitle: "الحركة والطاقة والضوء", href: "/labs/physics", color: "#86efac", position: [-2.5, 0, -10] },
+  { title: "معمل الأحياء", subtitle: "الخلية والوراثة", href: "/labs/biology", color: "#10b981", position: [3, 0, -10] },
+  { title: "معمل التشريح", subtitle: "أجهزة جسم الإنسان", href: "/labs/anatomy", color: "#a7f3d0", position: [7, 0, -5] },
+  { title: "معمل العلوم", subtitle: "الأرض والفضاء", href: "/labs/general-science", color: "#6ee7b7", position: [7, 0, 3] },
+  { title: "استوديو النماذج 3D", subtitle: "استكشاف المجسمات", href: "/labs/models-3d", color: "#059669", position: [-7, 0, 3] },
 ];
 
 function Player({ position, moving, facing }: { position: React.MutableRefObject<THREE.Vector3>; moving: React.MutableRefObject<boolean>; facing: React.MutableRefObject<number> }) {
@@ -35,29 +35,29 @@ function Player({ position, moving, facing }: { position: React.MutableRefObject
     if (rightArm.current) rightArm.current.rotation.x = swing * 0.7;
   });
   return <group ref={group}>
-    <mesh position={[0, 1.15, 0]} castShadow><capsuleGeometry args={[0.34, 0.62, 6, 12]} /><meshStandardMaterial color="#38bdf8" roughness={0.65} /></mesh>
+    <mesh position={[0, 1.15, 0]} castShadow><capsuleGeometry args={[0.34, 0.62, 6, 12]} /><meshStandardMaterial color="#10b981" roughness={0.65} /></mesh>
     <mesh position={[0, 1.85, 0]} castShadow><sphereGeometry args={[0.28, 20, 20]} /><meshStandardMaterial color="#f2c9a5" /></mesh>
-    <mesh position={[0, 1.9, 0.23]}><boxGeometry args={[0.32, 0.09, 0.08]} /><meshStandardMaterial color="#0f172a" /></mesh>
-    <mesh ref={leftArm} position={[-0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#0e7490" /></mesh>
-    <mesh ref={rightArm} position={[0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#0e7490" /></mesh>
-    <mesh ref={leftLeg} position={[-0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#1e40af" /></mesh>
-    <mesh ref={rightLeg} position={[0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#1e40af" /></mesh>
+    <mesh position={[0, 1.9, 0.23]}><boxGeometry args={[0.32, 0.09, 0.08]} /><meshStandardMaterial color="#022c22" /></mesh>
+    <mesh ref={leftArm} position={[-0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#047857" /></mesh>
+    <mesh ref={rightArm} position={[0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#047857" /></mesh>
+    <mesh ref={leftLeg} position={[-0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#065f46" /></mesh>
+    <mesh ref={rightLeg} position={[0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#065f46" /></mesh>
   </group>;
 }
 
 function LabDoor({ lab, onEnter, near }: { lab: Lab; onEnter: () => void; near: boolean }) {
   return <group position={lab.position}>
-    <mesh position={[0, 1.55, 0]} castShadow><boxGeometry args={[2.7, 3.1, 0.22]} /><meshStandardMaterial color="#172554" roughness={0.45} /></mesh>
+    <mesh position={[0, 1.55, 0]} castShadow><boxGeometry args={[2.7, 3.1, 0.22]} /><meshStandardMaterial color="#064e3b" roughness={0.45} /></mesh>
     <mesh position={[0, 1.5, 0.14]}><boxGeometry args={[2.35, 2.75, 0.08]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={0.45} transparent opacity={0.72} /></mesh>
     <mesh position={[0, 3.18, 0.1]}><boxGeometry args={[2.9, 0.12, 0.32]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={1.1} /></mesh>
     <Html position={[0, 3.65, 0]} center distanceFactor={12} style={{ pointerEvents: "none", width: 180, textAlign: "center" }}>
-      <div dir="rtl" className="rounded-xl border border-white/20 bg-slate-950/90 px-3 py-2 text-white shadow-xl">
+      <div dir="rtl" className="rounded-xl border border-white/20 bg-emerald-950/90 px-3 py-2 text-white shadow-xl">
         <div style={{ color: lab.color, fontWeight: 900, fontSize: 14 }}>{lab.title}</div>
         <div className="mt-1 text-[10px] text-slate-300">{lab.subtitle}</div>
       </div>
     </Html>
     {near && <Html position={[0, 0.2, 0.5]} center distanceFactor={10}>
-      <button onClick={onEnter} className="whitespace-nowrap rounded-xl bg-cyan-300 px-4 py-2 text-xs font-black text-slate-950 shadow-lg">ادخل المعمل ↵</button>
+      <button onClick={onEnter} className="whitespace-nowrap rounded-xl bg-emerald-300 px-4 py-2 text-xs font-black text-emerald-950 shadow-lg">ادخل المعمل ↵</button>
     </Html>}
   </group>;
 }
@@ -75,9 +75,11 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
       keys.current[event.key.toLowerCase()] = true;
     };
     const up = (event: KeyboardEvent) => { keys.current[event.key.toLowerCase()] = false; };
+    const clear = () => { keys.current = {}; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
-    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+    window.addEventListener("blur", clear);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", clear); };
   }, []);
 
   useFrame((state, delta) => {
@@ -104,25 +106,25 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
   return <>
     <ambientLight intensity={1.35} />
     <directionalLight position={[4, 12, 6]} intensity={2.2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} receiveShadow><planeGeometry args={[28, 25]} /><meshStandardMaterial color="#dbeafe" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} receiveShadow><planeGeometry args={[28, 25]} /><meshStandardMaterial color="#d1fae5" /></mesh>
     <gridHelper args={[26, 26, "#94a3b8", "#cbd5e1"]} position={[0, 0, 0]} />
-    <mesh position={[0, 1.4, -12]}><boxGeometry args={[26, 2.8, 0.35]} /><meshStandardMaterial color="#0f172a" /></mesh>
+    <mesh position={[0, 1.4, -12]}><boxGeometry args={[26, 2.8, 0.35]} /><meshStandardMaterial color="#022c22" /></mesh>
     <mesh position={[-13, 1.4, 0]}><boxGeometry args={[0.35, 2.8, 25]} /><meshStandardMaterial color="#1e293b" /></mesh>
     <mesh position={[13, 1.4, 0]}><boxGeometry args={[0.35, 2.8, 25]} /><meshStandardMaterial color="#1e293b" /></mesh>
     {labs.map(lab => <LabDoor key={lab.title} lab={lab} near={nearId === lab.title} onEnter={() => onEnter(lab)} />)}
     {labs.map((lab, index) => <group key={lab.title + "-workbench"} position={[lab.position[0] + (index % 2 ? -2.1 : 2.1), 0, lab.position[2] + 1.7]}>
-      <mesh position={[0, 0.85, 0]} castShadow><boxGeometry args={[1.7, 0.16, 0.85]} /><meshStandardMaterial color="#334155" metalness={0.25} roughness={0.5} /></mesh>
-      <mesh position={[-0.65, 0.4, -0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#64748b" /></mesh>
-      <mesh position={[0.65, 0.4, -0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#64748b" /></mesh>
-      <mesh position={[-0.65, 0.4, 0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#64748b" /></mesh>
-      <mesh position={[0.65, 0.4, 0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#64748b" /></mesh>
+      <mesh position={[0, 0.85, 0]} castShadow><boxGeometry args={[1.7, 0.16, 0.85]} /><meshStandardMaterial color="#14532d" metalness={0.25} roughness={0.5} /></mesh>
+      <mesh position={[-0.65, 0.4, -0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
+      <mesh position={[0.65, 0.4, -0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
+      <mesh position={[-0.65, 0.4, 0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
+      <mesh position={[0.65, 0.4, 0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
       <mesh position={[0.05, 1.12, 0]}><cylinderGeometry args={[0.16, 0.23, 0.42, 18]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={0.3} transparent opacity={0.82} /></mesh>
-      <mesh position={[0.05, 1.4, 0]}><cylinderGeometry args={[0.07, 0.1, 0.18, 16]} /><meshStandardMaterial color="#e2e8f0" metalness={0.5} /></mesh>
+      <mesh position={[0.05, 1.4, 0]}><cylinderGeometry args={[0.07, 0.1, 0.18, 16]} /><meshStandardMaterial color="#d1fae5" metalness={0.5} /></mesh>
       <pointLight position={[0, 1.8, 0]} color={lab.color} intensity={0.6} distance={3} />
     </group>)}
     <Player position={playerPosition} moving={moving} facing={facing} />
-    <mesh position={[0, 0.2, 6]}><cylinderGeometry args={[1.1, 1.1, 0.25, 32]} /><meshStandardMaterial color="#0e7490" emissive="#0891b2" emissiveIntensity={0.35} /></mesh>
-    <Html position={[0, 2.7, 6]} center distanceFactor={12}><div className="rounded-xl bg-slate-950/85 px-3 py-2 text-xs font-bold text-cyan-100">ابدأ رحلتك من هنا</div></Html>
+    <mesh position={[0, 0.2, 6]}><cylinderGeometry args={[1.1, 1.1, 0.25, 32]} /><meshStandardMaterial color="#047857" emissive="#0891b2" emissiveIntensity={0.35} /></mesh>
+    <Html position={[0, 2.7, 6]} center distanceFactor={12}><div className="rounded-xl bg-emerald-950/85 px-3 py-2 text-xs font-bold text-emerald-100">ابدأ رحلتك من هنا</div></Html>
   </>;
 }
 
@@ -135,29 +137,29 @@ export default function GameLabWorld() {
     const eventName = pressed ? "keydown" : "keyup";
     window.dispatchEvent(new KeyboardEvent(eventName, { key }));
   };
-  return <main dir="rtl" className="min-h-screen bg-slate-950 text-white">
-    <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900 px-4 py-4 md:px-8">
-      <div><div className="text-xs font-black text-cyan-300">EDULAB · GAME MODE</div><h1 className="mt-1 text-xl font-black md:text-2xl">عالم المعامل الافتراضية</h1></div>
+  return <main dir="rtl" className="min-h-screen bg-emerald-950 text-white">
+    <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-emerald-950 px-4 py-4 md:px-8">
+      <div><div className="text-xs font-black text-emerald-300">EDULAB · GAME MODE</div><h1 className="mt-1 text-xl font-black md:text-2xl">عالم المعامل الافتراضية</h1></div>
       <div className="flex items-center gap-2"><button onClick={() => setHelp(v => !v)} className="rounded-xl border border-white/15 px-3 py-2 text-sm">طريقة اللعب</button><a href="/labs" className="rounded-xl bg-white/10 px-3 py-2 text-sm">قائمة المعامل</a></div>
     </header>
-    <section className="relative h-[min(72vh,720px)] min-h-[430px] overflow-hidden bg-gradient-to-b from-sky-900 to-slate-900">
+    <section className="relative h-[min(72vh,720px)] min-h-[430px] overflow-hidden bg-gradient-to-b from-emerald-900 to-green-950">
       <Canvas shadows camera={{ position: [0, 7.5, 15], fov: 48 }} dpr={[1, 1.5]}>
         <World onEnter={enter} setNearby={setNearby} />
       </Canvas>
-      {help && <div className="absolute right-4 top-4 max-w-[230px] rounded-2xl border border-white/15 bg-slate-950/85 p-4 text-sm shadow-xl">
-        <div className="font-black text-cyan-200">تحكّم في شخصيتك</div>
+      {help && <div className="absolute right-4 top-4 max-w-[230px] rounded-2xl border border-white/15 bg-emerald-950/85 p-4 text-sm shadow-xl">
+        <div className="font-black text-emerald-200">تحكّم في شخصيتك</div>
         <p className="mt-2 leading-6 text-slate-200">استخدم W A S D أو الأسهم للحركة. اقترب من بوابة المعمل ثم اضغط «ادخل المعمل».</p>
         <p className="mt-2 text-xs text-slate-400">على الهاتف اضغط مطولًا على أزرار الاتجاهات للتحرك، واقترب من بوابة المعمل للدخول.</p>
       </div>}
       <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1 md:hidden">
         <span />
-        <button onTouchStart={() => move("w", true)} onTouchEnd={() => move("w", false)} onClick={() => { move("w", true); setTimeout(() => move("w", false), 180); }} className="h-12 w-12 rounded-xl bg-slate-950/80 text-xl">↑</button>
+        <button onPointerDown={() => move("w", true)} onPointerUp={() => move("w", false)} onPointerCancel={() => move("w", false)} onPointerLeave={() => move("w", false)} className="h-12 w-12 rounded-xl bg-emerald-950/80 text-xl">↑</button>
         <span />
-        <button onTouchStart={() => move("a", true)} onTouchEnd={() => move("a", false)} onClick={() => { move("a", true); setTimeout(() => move("a", false), 180); }} className="h-12 w-12 rounded-xl bg-slate-950/80 text-xl">←</button>
-        <button onTouchStart={() => move("s", true)} onTouchEnd={() => move("s", false)} onClick={() => { move("s", true); setTimeout(() => move("s", false), 180); }} className="h-12 w-12 rounded-xl bg-slate-950/80 text-xl">↓</button>
-        <button onTouchStart={() => move("d", true)} onTouchEnd={() => move("d", false)} onClick={() => { move("d", true); setTimeout(() => move("d", false), 180); }} className="h-12 w-12 rounded-xl bg-slate-950/80 text-xl">→</button>
+        <button onPointerDown={() => move("a", true)} onPointerUp={() => move("a", false)} onPointerCancel={() => move("a", false)} onPointerLeave={() => move("a", false)} className="h-12 w-12 rounded-xl bg-emerald-950/80 text-xl">←</button>
+        <button onPointerDown={() => move("s", true)} onPointerUp={() => move("s", false)} onPointerCancel={() => move("s", false)} onPointerLeave={() => move("s", false)} className="h-12 w-12 rounded-xl bg-emerald-950/80 text-xl">↓</button>
+        <button onPointerDown={() => move("d", true)} onPointerUp={() => move("d", false)} onPointerCancel={() => move("d", false)} onPointerLeave={() => move("d", false)} className="h-12 w-12 rounded-xl bg-emerald-950/80 text-xl">→</button>
       </div>
-      {nearby && <div className="absolute bottom-4 right-4 rounded-2xl border border-cyan-300/40 bg-slate-950/90 px-4 py-3 shadow-xl"><div className="text-xs text-cyan-200">أنت بالقرب من</div><div className="font-black">{nearby.title}</div><button onClick={() => enter(nearby)} className="mt-2 rounded-lg bg-cyan-300 px-3 py-2 text-sm font-black text-slate-950">ادخل المعمل</button></div>}
+      {nearby && <div className="absolute bottom-4 right-4 rounded-2xl border border-emerald-300/40 bg-emerald-950/90 px-4 py-3 shadow-xl"><div className="text-xs text-emerald-200">أنت بالقرب من</div><div className="font-black">{nearby.title}</div><button onClick={() => enter(nearby)} className="mt-2 rounded-lg bg-emerald-300 px-3 py-2 text-sm font-black text-emerald-950">ادخل المعمل</button></div>}
     </section>
     <footer className="mx-auto max-w-5xl px-4 py-6 text-center text-xs leading-6 text-slate-400">استكشف المعامل، اقترب من بوابة المادة، ثم ادخل لتبدأ التجربة. التجارب التفاعلية تُفتح داخل كل معمل.</footer>
   </main>;

@@ -32,6 +32,7 @@ import MuscularSystemSimulation from "@/components/simulations/MuscularSystemSim
 import SkeletalSystemSimulation from "@/components/simulations/SkeletalSystemSimulation";
 import PhysicsDiscoverySimulation from "@/components/simulations/PhysicsDiscoverySimulation";
 import ChemistryDiscoverySimulation from "@/components/simulations/ChemistryDiscoverySimulation";
+import BiologyDiscoverySimulation from "@/components/simulations/BiologyDiscoverySimulation";
 
 type Experiment = { title: string; subject: string; description: string; component: ComponentType };
 const PhysicsProjectile = () => <PhysicsDiscoverySimulation mode="projectile" />;
@@ -54,6 +55,16 @@ const ChemistryActivation = () => <ChemistryDiscoverySimulation mode="activation
 const ChemistryElectrochemistry = () => <ChemistryDiscoverySimulation mode="electrochemistry" />;
 const ChemistryMolarity = () => <ChemistryDiscoverySimulation mode="molarity" />;
 const ChemistryYield = () => <ChemistryDiscoverySimulation mode="yield" />;
+const BiologyEnzyme = () => <BiologyDiscoverySimulation mode="enzyme" />;
+const BiologyInheritance = () => <BiologyDiscoverySimulation mode="inheritance" />;
+const BiologySelection = () => <BiologyDiscoverySimulation mode="selection" />;
+const BiologyEcosystem = () => <BiologyDiscoverySimulation mode="ecosystem" />;
+const BiologyTranspiration = () => <BiologyDiscoverySimulation mode="transpiration" />;
+const BiologyPopulation = () => <BiologyDiscoverySimulation mode="population" />;
+const BiologyRespiration = () => <BiologyDiscoverySimulation mode="respiration" />;
+const BiologyImmunity = () => <BiologyDiscoverySimulation mode="immunity" />;
+const BiologyFoodweb = () => <BiologyDiscoverySimulation mode="foodweb" />;
+const BiologyHomeostasis = () => <BiologyDiscoverySimulation mode="homeostasis" />;
 const experiments: Record<string, Experiment> = {
   "physics-1": { title: "محاكاة الحركة", subject: "الفيزياء", description: "استكشف العلاقة بين السرعة والزمن والمسافة.", component: MotionSimulation },
   "physics-2": { title: "القوى والاحتكاك", subject: "الفيزياء", description: "استكشف تأثير القوة والكتلة والاحتكاك.", component: ForcesSimulation },
@@ -97,6 +108,16 @@ const experiments: Record<string, Experiment> = {
   "biology-5": { title: "التنفس الخلوي", subject: "الأحياء", description: "تعرف على إنتاج الطاقة داخل الخلية.", component: CellularRespirationSimulation },
   "biology-6": { title: "تضاعف DNA", subject: "الأحياء", description: "استكشف خطوات تضاعف المادة الوراثية.", component: DNAReplicationSimulation },
   "biology-7": { title: "الانقسام الميوزي", subject: "الأحياء", description: "تعرف على مراحل الانقسام الاختزالي.", component: MeiosisSimulation },
+  "biology-8": { title: "نشاط الإنزيمات", subject: "الأحياء", description: "استكشف أثر الحرارة والرقم الهيدروجيني في النشاط الإنزيمي.", component: BiologyEnzyme },
+  "biology-9": { title: "الوراثة ومربع بانيت", subject: "الأحياء", description: "غيّر احتمالات انتقال الأليلات واحسب الأنماط الجينية المتوقعة.", component: BiologyInheritance },
+  "biology-10": { title: "الانتخاب الطبيعي", subject: "الأحياء", description: "تابع تغير شيوع صفة وراثية عبر جيل افتراضي.", component: BiologySelection },
+  "biology-11": { title: "اتزان النظام البيئي", subject: "الأحياء", description: "استكشف أثر الموارد والضغط البيئي في القدرة الاستيعابية.", component: BiologyEcosystem },
+  "biology-12": { title: "النتح في النبات", subject: "الأحياء", description: "غيّر الضوء والرطوبة ولاحظ معدل النتح النسبي.", component: BiologyTranspiration },
+  "biology-13": { title: "نمو الجماعات الحيوية", subject: "الأحياء", description: "احسب تغير حجم جماعة افتراضية مع النمو والموارد.", component: BiologyPopulation },
+  "biology-14": { title: "معدل التنفس الخلوي", subject: "الأحياء", description: "قارن مؤشر إنتاج الطاقة مع توفر الجلوكوز والأكسجين.", component: BiologyRespiration },
+  "biology-15": { title: "الاستجابة المناعية", subject: "الأحياء", description: "استكشف أثر التعرف المناعي والذاكرة في الاستجابة.", component: BiologyImmunity },
+  "biology-16": { title: "الشبكة الغذائية", subject: "الأحياء", description: "تابع انتقال الطاقة بين المستويات الغذائية.", component: BiologyFoodweb },
+  "biology-17": { title: "الاتزان الداخلي", subject: "الأحياء", description: "ادرس أثر كفاءة التنظيم في تقليل الانحراف عن القيمة المرجعية.", component: BiologyHomeostasis },
   "anatomy-1": { title: "الجهاز الدوري", subject: "التشريح", description: "تتبع مسار الدم بين القلب والرئتين والجسم.", component: CirculatorySystemSimulation },
   "anatomy-2": { title: "الجهاز التنفسي", subject: "التشريح", description: "تعرف على عمليتي الشهيق والزفير.", component: RespiratorySystemSimulation },
   "anatomy-3": { title: "الجهاز العصبي", subject: "التشريح", description: "استكشف مسار الفعل المنعكس.", component: NervousSystemSimulation },

@@ -87,4 +87,4 @@ create index if not exists idx_lesson_progress_student on public.lesson_progress
 create index if not exists idx_discussion_questions_course_created on public.discussion_questions(course_id, created_at desc);
 create index if not exists idx_teacher_applications_status_created on public.teacher_applications(status, created_at desc);
 
-grant select on public.teacher_applications to authenticated;
+grant select, update on public.teacher_applications to authenticated;

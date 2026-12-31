@@ -56,6 +56,16 @@ const PhysicsWave = () => <PhysicsDiscoverySimulation mode="wave" />;
 const PhysicsLens = () => <PhysicsDiscoverySimulation mode="lens" />;
 const PhysicsExpansion = () => <PhysicsDiscoverySimulation mode="expansion" />;
 const PhysicsEfficiency = () => <PhysicsDiscoverySimulation mode="efficiency" />;
+const PhysicsKinetic = () => <PhysicsDiscoverySimulation mode="kinetic" />;
+const PhysicsHydrostatic = () => <PhysicsDiscoverySimulation mode="hydrostatic" />;
+const PhysicsElectricPower = () => <PhysicsDiscoverySimulation mode="electric-power" />;
+const PhysicsVectors = () => <PhysicsDiscoverySimulation mode="vectors" />;
+const PhysicsSpecificHeat = () => <PhysicsDiscoverySimulation mode="specific-heat" />;
+const ChemistryGraham = () => <ChemistryDiscoverySimulation mode="graham" />;
+const ChemistryKinetics = () => <ChemistryDiscoverySimulation mode="kinetics" />;
+const ChemistryPurity = () => <ChemistryDiscoverySimulation mode="purity" />;
+const ChemistrySolubilityProduct = () => <ChemistryDiscoverySimulation mode="solubility-product" />;
+const ChemistryMassMole = () => <ChemistryDiscoverySimulation mode="mass-mole" />;
 const ChemistryBoyle = () => <ChemistryDiscoverySimulation mode="boyle" />;
 const ChemistryCharles = () => <ChemistryDiscoverySimulation mode="charles" />;
 const ChemistryIdealGas = () => <ChemistryDiscoverySimulation mode="ideal-gas" />;
@@ -104,6 +114,11 @@ const AnatomyHearing = () => <AnatomyDiscoverySimulation mode="hearing" />;
 const AnatomyTemperature = () => <AnatomyDiscoverySimulation mode="temperature" />;
 const AnatomySkin = () => <AnatomyDiscoverySimulation mode="skin" />;
 const experiments: Record<string, Experiment> = {
+  "physics-27": { title: "الطاقة الحركية", subject: "الفيزياء", description: "أثر الكتلة والسرعة في الطاقة الحركية.", component: PhysicsKinetic },
+  "physics-28": { title: "الضغط الهيدروستاتيكي", subject: "الفيزياء", description: "أثر العمق وكثافة السائل في ضغط السائل الساكن.", component: PhysicsHydrostatic },
+  "physics-29": { title: "القدرة الكهربائية", subject: "الفيزياء", description: "حساب القدرة من التيار والمقاومة.", component: PhysicsElectricPower },
+  "physics-30": { title: "محصلة متجهين متعامدين", subject: "الفيزياء", description: "حساب مقدار المحصلة واتجاهها.", component: PhysicsVectors },
+  "physics-31": { title: "السعة الحرارية النوعية", subject: "الفيزياء", description: "حساب الحرارة اللازمة لتسخين عينة.", component: PhysicsSpecificHeat },
   "physics-1": { title: "محاكاة الحركة", subject: "الفيزياء", description: "استكشف العلاقة بين السرعة والزمن والمسافة.", component: MotionSimulation },
   "physics-2": { title: "القوى والاحتكاك", subject: "الفيزياء", description: "استكشف تأثير القوة والكتلة والاحتكاك.", component: ForcesSimulation },
   "physics-3": { title: "الدوائر الكهربائية", subject: "الفيزياء", description: "استكشف العلاقة بين الجهد والمقاومة والتيار.", component: ElectricitySimulation },
@@ -130,6 +145,11 @@ const experiments: Record<string, Experiment> = {
   "physics-24": { title: "معادلة العدسة الرقيقة", subject: "الفيزياء", description: "احسب بعد الصورة في نموذج عدسة مجمعة.", component: PhysicsLens },
   "physics-25": { title: "التمدد الحراري الخطي", subject: "الفيزياء", description: "احسب تغير طول جسم مع تغير درجة الحرارة.", component: PhysicsExpansion },
   "physics-26": { title: "كفاءة تحويل الطاقة", subject: "الفيزياء", description: "قارن الطاقة النافعة بالطاقة الداخلة.", component: PhysicsEfficiency },
+  "chemistry-27": { title: "قانون جراهام للانتشار", subject: "الكيمياء", description: "مقارنة سرعة انتشار غازين من كتلتيهما الموليتين.", component: ChemistryGraham },
+  "chemistry-28": { title: "رتبة التفاعل وسرعته", subject: "الكيمياء", description: "حساب سرعة تفاعل افتراضي من التركيز وثابت السرعة.", component: ChemistryKinetics },
+  "chemistry-29": { title: "النقاوة المئوية", subject: "الكيمياء", description: "حساب نسبة المادة النقية في عينة.", component: ChemistryPurity },
+  "chemistry-30": { title: "حاصل الإذابة", subject: "الكيمياء", description: "مقارنة حاصل الأيونات بقيمة Ksp افتراضية.", component: ChemistrySolubilityProduct },
+  "chemistry-31": { title: "التحويل بين الكتلة والمول", subject: "الكيمياء", description: "حساب عدد المولات من الكتلة والكتلة المولية.", component: ChemistryMassMole },
   "chemistry-1": { title: "التفاعلات الكيميائية", subject: "الكيمياء", description: "شاهد اتحاد المواد المتفاعلة وتكوّن نواتج جديدة.", component: ChemicalReactionSimulation },
   "chemistry-2": { title: "تركيز وسرعة التصادمات", subject: "الكيمياء", description: "غيّر تركيز الجسيمات ولاحظ أثره في عدد التصادمات.", component: ConcentrationSimulation },
   "chemistry-3": { title: "الاتزان الكيميائي", subject: "الكيمياء", description: "استكشف تأثير التركيز ودرجة الحرارة على الاتزان.", component: ChemicalEquilibriumSimulation },

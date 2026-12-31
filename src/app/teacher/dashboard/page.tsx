@@ -100,7 +100,9 @@ export default function TeacherDashboardPage() {
     } else setQuizAttempts([]);
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous data loading or timer submission
   useEffect(() => { void load(); }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous data loading or timer submission
   useEffect(() => { void loadCourseItems(selectedCourse); }, [selectedCourse]);
 
   async function runAction(event: FormEvent, action: () => Promise<{ error: { message: string } | null }>) {

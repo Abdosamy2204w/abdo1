@@ -45,6 +45,7 @@ export default function PracticePage() {
     setLoading(false);
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous data loading or timer submission
   useEffect(() => { void loadData(); }, [loadData]);
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export default function PracticePage() {
     setSubmitting(false);
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous data loading or timer submission
   useEffect(() => {
     if (selected && questions.length > 0 && remainingSeconds === 0 && !result && !submitting) void submitQuiz(true);
   }, [remainingSeconds, selected, questions.length, result, submitting]);

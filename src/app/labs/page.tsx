@@ -1,95 +1,17 @@
-import LaboratoryCard from "@/components/LaboratoryCard";
-
 const laboratories = [
-  {
-    icon: "⚗️",
-    title: "معمل الكيمياء",
-    description:
-      "استكشف التفاعلات الكيميائية والجزيئات والمعادلات من خلال محاكاة تفاعلية.",
-    href: "/labs/chemistry",
-    color: "#E8F5FF",
-  },
-  {
-    icon: "⚙️",
-    title: "معمل الفيزياء",
-    description:
-      "اكتشف الحركة والقوى والطاقة والكهرباء والضوء والتجارب الفيزيائية.",
-    href: "/labs/physics",
-    color: "#FFF3E8",
-  },
-  {
-    icon: "🧬",
-    title: "معمل الأحياء",
-    description:
-      "تعرف على الخلايا والأنسجة والعمليات الحيوية بطريقة تفاعلية.",
-    href: "/labs/biology",
-    color: "#E8FAF1",
-  },
-  {
-    icon: "🫀",
-    title: "معمل التشريح",
-    description:
-      "استكشف جسم الإنسان وأجهزته من خلال النماذج التشريحية ثلاثية الأبعاد.",
-    href: "/labs/anatomy",
-    color: "#FCEEF3",
-  },
-  {
-    icon: "🌍",
-    title: "معمل العلوم العامة",
-    description:
-      "اكتشف الفضاء والأرض والبيئة والظواهر الطبيعية.",
-    href: "/labs/general-science",
-    color: "#F1EEFF",
-  },
+ {icon:"⚗️",title:"معمل الكيمياء",description:"الذرات والجزيئات والتفاعلات والاتزان الكيميائي.",href:"/labs/chemistry",tone:"#e8f5ff",subjects:"الابتدائي · الإعدادي · الثانوي"},
+ {icon:"⚡",title:"معمل الفيزياء",description:"الحركة والقوى والطاقة والكهرباء والضوء والموجات.",href:"/labs/physics",tone:"#fff3e8",subjects:"الإعدادي · الثانوي"},
+ {icon:"🧬",title:"معمل الأحياء",description:"الخلية والوراثة والأنسجة والعمليات الحيوية.",href:"/labs/biology",tone:"#e8faef",subjects:"الابتدائي · الإعدادي · الثانوي"},
+ {icon:"🫀",title:"معمل التشريح",description:"استكشاف أجهزة جسم الإنسان ونماذج تعليمية ثلاثية الأبعاد.",href:"/labs/anatomy",tone:"#fceef3",subjects:"الإعدادي · الثانوي"},
+ {icon:"🌍",title:"معمل علوم الأرض والفضاء",description:"الأرض والبيئة والطقس والكواكب والفضاء.",href:"/labs/general-science",tone:"#f1eeff",subjects:"الابتدائي · الإعدادي · الثانوي"},
+ {icon:"📐",title:"معمل الرياضيات والهندسة",description:"المجسمات والأشكال الهندسية والعلاقات الرياضية المرئية.",href:"/labs/models-3d",tone:"#fff5e5",subjects:"الابتدائي · الإعدادي · الثانوي"},
+ {icon:"🧭",title:"معمل الجغرافيا",description:"نماذج الأرض والتضاريس والخرائط والبيئات.",href:"/labs/models-3d",tone:"#e8f5f0",subjects:"الإعدادي · الثانوي"},
+ {icon:"🏛️",title:"معمل التاريخ والحضارة",description:"استكشاف بصري للمباني والآثار والنماذج التاريخية.",href:"/labs/models-3d",tone:"#f8f0e7",subjects:"الإعدادي · الثانوي"},
+ {icon:"🔤",title:"معمل اللغات",description:"أنشطة بصرية وتفاعلية لدعم تعلم اللغة ومفرداتها.",href:"/labs/models-3d",tone:"#eef3ff",subjects:"الابتدائي · الإعدادي · الثانوي"},
 ];
-
-export default function LaboratoriesPage() {
-  return (
-    <main
-      className="container"
-      style={{ paddingTop: 55, paddingBottom: 80 }}
-    >
-      <a
-        href="/"
-        style={{ color: "#087F72", fontWeight: 700 }}
-      >
-        ← العودة للرئيسية
-      </a>
-
-      <header style={{ marginTop: 30, marginBottom: 35 }}>
-        <h1 className="section-title">
-          المعامل الافتراضية
-        </h1>
-
-        <p className="section-description">
-          اختر المعمل الذي تريد استكشافه وابدأ رحلتك العلمية.
-        </p>
-      </header>
-
-      <div className="grid-labs">
-        {laboratories.map((lab) => (
-          <LaboratoryCard
-            key={lab.href}
-            {...lab}
-          />
-        ))}
-      </div>
-
-      <section
-        className="card"
-        style={{
-          marginTop: 40,
-          background: "#102B50",
-          color: "white",
-          textAlign: "center",
-        }}
-      >
-        <h2>العلم يبدأ بالتجربة!</h2>
-
-        <p style={{ color: "#D6E4F0", lineHeight: 1.9 }}>
-          استكشف، جرّب، حلّل النتائج، وطوّر مهاراتك العلمية.
-        </p>
-      </section>
-    </main>
-  );
+export default function LaboratoriesPage(){
+ return <main dir="rtl" className="min-h-screen bg-[#f6f8fb]">
+  <header className="bg-[#172b4d] px-5 py-9 text-white"><div className="container"><a href="/" className="text-teal-200">الرئيسية ←</a><span className="mt-5 block text-sm font-black text-teal-300">مساحة التجربة والاكتشاف</span><h1 className="mt-2 text-3xl font-black md:text-4xl">المعامل الافتراضية</h1><p className="mt-3 max-w-2xl text-sm leading-8 text-slate-300">كل التجارب والأنشطة العلمية منظمة داخل المعامل حسب المادة والموضوع، مع نماذج تفاعلية ثلاثية الأبعاد.</p><a href="/labs/models-3d" className="mt-5 inline-flex rounded-xl bg-teal-400 px-5 py-3 text-sm font-black text-slate-950">افتح استوديو النماذج ثلاثية الأبعاد ←</a></div></header>
+  <section className="container py-10"><div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-black text-slate-900">اختر المعمل حسب المادة</h2><p className="mt-2 text-sm text-slate-500">التجارب والمحاكاة في مكان واحد.</p></div><a href="/labs/models-3d" className="text-sm font-black text-teal-700">نماذج 3D ←</a></div><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{laboratories.map(l=><a key={l.title} href={l.href} className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-lg"><div className="flex items-start justify-between"><span className="grid h-14 w-14 place-items-center rounded-2xl text-3xl" style={{background:l.tone}}>{l.icon}</span><span className="text-xl text-teal-700 transition group-hover:-translate-x-1">←</span></div><h3 className="mt-5 text-lg font-black text-slate-900">{l.title}</h3><p className="mt-2 min-h-14 text-sm leading-7 text-slate-500">{l.description}</p><div className="mt-4 border-t border-slate-100 pt-4 text-xs font-bold text-slate-400">{l.subjects}</div><div className="mt-4 text-sm font-black text-teal-700">دخول المعمل ←</div></a>)}</div></section>
+ </main>;
 }

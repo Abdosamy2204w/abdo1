@@ -24,7 +24,7 @@ export default function StudentLoginPage(){
       if(authError)throw authError;
       const {data:{user}}=await supabase.auth.getUser();
       const {data:profile}=user?await supabase.from("profiles").select("role").eq("id",user.id).single():{data:null};
-      router.push(profile?.role==="teacher"||profile?.role==="admin"?"/teacher/dashboard":"/student/dashboard");router.refresh();
+      router.push(profile?.role==="admin"?"/admin/users":profile?.role==="teacher"?"/teacher/dashboard":"/student/dashboard");router.refresh();
     }catch(err){setError(err instanceof Error?err.message:"تعذر تسجيل الدخول، حاول مرة أخرى.");}
     finally{setBusy(false);}
   }

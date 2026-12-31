@@ -88,6 +88,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
   const facing = useRef(0);
   const keys = useRef<Record<string, boolean>>({});
   const nearbyLab = useRef<Lab | null>(null);
+  const nearbyWorkbench = useRef<Lab | null>(null);
   const [nearId, setNearId] = useState<string | null>(null);
   const [workbenchId, setWorkbenchId] = useState<string | null>(null);
 
@@ -97,7 +98,9 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
       const key = event.key.toLowerCase();
       if ((key === "e" || key === "enter") && !event.repeat && nearbyLab.current) {
         event.preventDefault();
-        onEnter(nearbyLab.current);
+        const bench = nearbyWorkbench.current;
+        const lab = nearbyLab.current;
+        onEnter(bench?.experimentId ? { ...bench, href: `/experiments/${bench.experimentId}` } : lab);
         return;
       }
       keys.current[key] = true;
@@ -134,6 +137,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
     const next = closest && Math.min(closest.portalDistance, closest.benchDistance) < 3.1 ? closest.lab : null;
     const activeWorkbench = closest && closest.benchDistance < 2.3 && closest.benchDistance <= closest.portalDistance ? closest.lab : null;
     nearbyLab.current = next;
+    nearbyWorkbench.current = activeWorkbench;
     if ((next?.title ?? null) !== nearId) {
       setNearId(next?.title ?? null);
       setNearby(next);

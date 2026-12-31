@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type Mode = "projectile" | "density" | "buoyancy" | "pendulum" | "pressure" | "momentum" | "spring" | "heat" | "circular" | "power";
+type Mode = "projectile" | "density" | "buoyancy" | "pendulum" | "pressure" | "momentum" | "spring" | "heat" | "circular" | "power" | "freefall" | "friction" | "work" | "ohm" | "series" | "parallel" | "wave" | "lens" | "expansion" | "efficiency";
 const definitions: Record<Mode, {title:string;intro:string;a:string;aUnit:string;aMin:number;aMax:number;b:string;bUnit:string;bMin:number;bMax:number;formula:string}> = {
  projectile:{title:"حركة المقذوفات",intro:"غيّر سرعة الإطلاق وزاوية القذف، وقارن المدى الأفقي والارتفاع الأقصى في نموذج مثالي دون مقاومة هواء.",a:"سرعة الإطلاق",aUnit:"م/ث",aMin:5,aMax:50,b:"زاوية القذف",bUnit:"درجة",bMin:10,bMax:80,formula:"المدى = v² sin(2θ) ÷ g"},
  density:{title:"الكثافة والكتلة والحجم",intro:"استكشف كيف تتغير كثافة مادة عند تغيير كتلتها أو حجمها.",a:"الكتلة",aUnit:"جم",aMin:10,aMax:500,b:"الحجم",bUnit:"سم³",bMin:10,bMax:250,formula:"الكثافة = الكتلة ÷ الحجم"},
@@ -13,7 +13,18 @@ const definitions: Record<Mode, {title:string;intro:string;a:string;aUnit:string
  spring:{title:"قانون هوك والنابض",intro:"غيّر ثابت النابض والاستطالة لتقدير القوة المرنة في المجال المرن.",a:"ثابت النابض",aUnit:"نيوتن/م",aMin:5,aMax:200,b:"الاستطالة",bUnit:"سم",bMin:1,bMax:50,formula:"القوة = ثابت النابض × الاستطالة"},
  heat:{title:"الحرارة والطاقة الحرارية",intro:"احسب كمية الحرارة اللازمة لتغيير درجة حرارة مادة باستخدام حرارتها النوعية.",a:"الكتلة",aUnit:"كجم",aMin:1,aMax:50,b:"التغير في الحرارة",bUnit:"°C",bMin:1,bMax:100,formula:"Q = m × c × ΔT (c افتراضية = 4200)"},
  circular:{title:"الحركة الدائرية",intro:"لاحظ العلاقة بين السرعة الخطية ونصف قطر المسار والتسارع المركزي.",a:"السرعة",aUnit:"م/ث",aMin:1,aMax:50,b:"نصف القطر",bUnit:"متر",bMin:1,bMax:30,formula:"التسارع المركزي = v² ÷ r"},
- power:{title:"القدرة والشغل",intro:"غيّر الشغل والزمن لملاحظة القدرة المتوسطة المطلوبة لإنجاز المهمة.",a:"الشغل",aUnit:"جول",aMin:10,aMax:5000,b:"الزمن",bUnit:"ثانية",bMin:1,bMax:120,formula:"القدرة = الشغل ÷ الزمن"}
+ power:{title:"القدرة والشغل",intro:"غيّر الشغل والزمن لملاحظة القدرة المتوسطة المطلوبة لإنجاز المهمة.",a:"الشغل",aUnit:"جول",aMin:10,aMax:5000,b:"الزمن",bUnit:"ثانية",bMin:1,bMax:120,formula:"القدرة = الشغل ÷ الزمن"},
+ freefall:{title:"السقوط الحر",intro:"غيّر زمن السقوط وارتفاع البداية لمقارنة المسافة والسرعة في نموذج مثالي دون مقاومة هواء.",a:"زمن السقوط",aUnit:"ثانية",aMin:1,aMax:10,b:"الارتفاع الابتدائي",bUnit:"متر",bMin:10,bMax:500,formula:"s = ½gt² ، v = gt"},
+ friction:{title:"قوة الاحتكاك",intro:"غيّر معامل الاحتكاك والقوة العمودية لحساب مقدار قوة الاحتكاك الحركي.",a:"معامل الاحتكاك × 100",aUnit:"",aMin:1,aMax:100,b:"القوة العمودية",bUnit:"نيوتن",bMin:10,bMax:1000,formula:"قوة الاحتكاك = μN"},
+ work:{title:"الشغل المبذول بزاوية",intro:"غيّر القوة والإزاحة والزاوية بينهما لحساب الشغل الميكانيكي.",a:"القوة",aUnit:"نيوتن",aMin:10,aMax:500,b:"الإزاحة",bUnit:"متر × 10",bMin:1,bMax:100,formula:"W = F × d × cos(θ) (θ افتراضية 30°)"},
+ ohm:{title:"قانون أوم",intro:"غيّر فرق الجهد والمقاومة لملاحظة تغير شدة التيار في دائرة افتراضية.",a:"فرق الجهد",aUnit:"فولت",aMin:1,aMax:24,b:"المقاومة",bUnit:"أوم",bMin:1,bMax:120,formula:"I = V ÷ R"},
+ series:{title:"المقاومات على التوالي",intro:"غيّر قيمتي مقاومتين واحسب المقاومة المكافئة والتيار في دائرة توالي.",a:"المقاومة الأولى",aUnit:"أوم",aMin:1,aMax:100,b:"المقاومة الثانية",bUnit:"أوم",bMin:1,bMax:100,formula:"Rₑq = R₁ + R₂"},
+ parallel:{title:"المقاومات على التوازي",intro:"غيّر قيمتي مقاومتين واحسب المقاومة المكافئة في دائرة توازي.",a:"المقاومة الأولى",aUnit:"أوم",aMin:1,aMax:100,b:"المقاومة الثانية",bUnit:"أوم",bMin:1,bMax:100,formula:"1/Rₑq = 1/R₁ + 1/R₂"},
+ wave:{title:"خصائص الموجة",intro:"غيّر التردد والطول الموجي واحسب سرعة انتشار الموجة.",a:"التردد",aUnit:"Hz",aMin:1,aMax:100,b:"الطول الموجي",bUnit:"متر × 10",bMin:1,bMax:100,formula:"v = f × λ"},
+ lens:{title:"معادلة العدسة الرقيقة",intro:"غيّر البعد البؤري وبعد الجسم لحساب بعد الصورة وتحديد طبيعتها في نموذج عدسة مجمعة.",a:"البعد البؤري",aUnit:"سم",aMin:5,aMax:50,b:"بعد الجسم",bUnit:"سم",bMin:10,bMax:200,formula:"1/f = 1/u + 1/v"},
+ expansion:{title:"التمدد الحراري الخطي",intro:"غيّر معامل التمدد وطول الجسم والتغير في درجة الحرارة لحساب التغير في الطول.",a:"معامل التمدد × 10⁶",aUnit:"/°C",aMin:5,aMax:30,b:"التغير في درجة الحرارة",bUnit:"°C",bMin:1,bMax:100,formula:"ΔL = α × L × ΔT (طول ابتدائي 1 m)"},
+ efficiency:{title:"كفاءة تحويل الطاقة",intro:"قارن الطاقة النافعة بالطاقة الداخلة لحساب كفاءة جهاز افتراضي.",a:"الطاقة النافعة",aUnit:"J",aMin:1,aMax:1000,b:"الطاقة الداخلة",bUnit:"J",bMin:1,bMax:1000,formula:"الكفاءة = الطاقة النافعة ÷ الطاقة الداخلة × 100%"}
+
 };
 
 export default function PhysicsDiscoverySimulation({mode}:{mode:Mode}) {
@@ -30,6 +41,16 @@ export default function PhysicsDiscoverySimulation({mode}:{mode:Mode}) {
    case "heat":return [{label:"كمية الحرارة",value:(a*4200*b).toLocaleString("en-US"),unit:"جول"},{label:"الحرارة النوعية المستخدمة",value:"4200",unit:"جول/كجم·°C"}];
    case "circular":return [{label:"التسارع المركزي",value:(b*b/a).toFixed(2),unit:"م/ث²"},{label:"القوة المركزية لكل كجم",value:(b*b/a).toFixed(2),unit:"نيوتن/كجم"}];
    case "power":return [{label:"القدرة المتوسطة",value:(a/b).toFixed(2),unit:"وات"},{label:"الشغل",value:String(a),unit:"جول"}];
+   case "freefall":return [{label:"مسافة السقوط",value:(0.5*9.81*a*a).toFixed(2),unit:"متر"},{label:"السرعة النهائية",value:(9.81*a).toFixed(2),unit:"م/ث"}];
+   case "friction":return [{label:"قوة الاحتكاك",value:(a/100*b).toFixed(2),unit:"نيوتن"},{label:"معامل الاحتكاك",value:(a/100).toFixed(2),unit:""}];
+   case "work":return [{label:"الشغل المبذول",value:(a*(b/10)*Math.cos(Math.PI/6)).toFixed(2),unit:"جول"},{label:"الزاوية",value:"30",unit:"درجة"}];
+   case "ohm":return [{label:"شدة التيار",value:(a/b).toFixed(3),unit:"أمبير"},{label:"القدرة الكهربائية",value:(a*a/b).toFixed(2),unit:"وات"}];
+   case "series":return [{label:"المقاومة المكافئة",value:String(a+b),unit:"أوم"},{label:"التيار عند جهد 12 V",value:(12/(a+b)).toFixed(3),unit:"أمبير"}];
+   case "parallel":return [{label:"المقاومة المكافئة",value:(a*b/(a+b)).toFixed(3),unit:"أوم"},{label:"التيار عند جهد 12 V",value:(12*(a+b)/(a*b)).toFixed(3),unit:"أمبير"}];
+   case "wave":return [{label:"سرعة انتشار الموجة",value:(a*b/10).toFixed(2),unit:"م/ث"},{label:"الطول الموجي",value:(b/10).toFixed(2),unit:"متر"}];
+   case "lens":{const f=a,u=b;const v=1/(1/f-1/u);return [{label:"بعد الصورة",value:Number.isFinite(v)?v.toFixed(2):"عند اللانهاية",unit:"سم"},{label:"طبيعة الصورة",value:u>a?"حقيقية":"افتراضية",unit:"في النموذج"}];}
+   case "expansion":return [{label:"التغير في الطول",value:(a/1e6*b).toFixed(6),unit:"متر"},{label:"الطول النهائي",value:(1+a/1e6*b).toFixed(6),unit:"متر"}];
+   case "efficiency":return [{label:"الكفاءة",value:(a/b*100).toFixed(2),unit:"%"},{label:"الطاقة المفقودة",value:String(Math.max(0,b-a)),unit:"جول"}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

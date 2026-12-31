@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Float } from "@react-three/drei";
-import { Mesh, Vector3 } from "three";
 
 type ModelKey="atom"|"cell"|"solar"|"molecule"|"geometry"|"earth";
 const models:{key:ModelKey,title:string,subject:string,description:string,icon:string}[]=[

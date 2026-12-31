@@ -115,10 +115,11 @@ export default function TeacherDashboardPage() {
   async function addQuestion(event: FormEvent) {
     await runAction(event, async () => {
       if (!supabase) return { error: { message: "إعداد Supabase غير مكتمل." } };
-      const question = await supabase.from("quiz_questions").insert({ quiz_id: questionForm.quiz_id, prompt: questionForm.prompt }).select("id").single();
-      if (question.error || !question.data) return { error: question.error };
       const filledOptions = questionForm.options.map((option_text, originalIndex) => ({ option_text: option_text.trim(), originalIndex })).filter((option) => option.option_text);
       if (filledOptions.length < 2) return { error: { message: "أضف اختيارين على الأقل." } };
+      if (!filledOptions.some((option) => option.originalIndex === Number(questionForm.correct))) return { error: { message: "حدد إجابة صحيحة من الاختيارات المكتوبة." } };
+      const question = await supabase.from("quiz_questions").insert({ quiz_id: questionForm.quiz_id, prompt: questionForm.prompt }).select("id").single();
+      if (question.error || !question.data) return { error: question.error };
       const options = filledOptions.map((option, position) => ({ question_id: question.data.id, option_text: option.option_text, position }));
       const inserted = await supabase.from("quiz_options").insert(options).select("id");
       if (inserted.error || !inserted.data) return { error: inserted.error };

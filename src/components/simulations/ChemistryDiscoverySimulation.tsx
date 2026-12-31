@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type Mode = "boyle" | "charles" | "ideal-gas" | "solubility" | "titration" | "stoichiometry" | "activation" | "electrochemistry" | "molarity" | "yield";
+type Mode = "boyle" | "charles" | "ideal-gas" | "solubility" | "titration" | "stoichiometry" | "activation" | "electrochemistry" | "molarity" | "yield" | "partial-pressure" | "dilution" | "composition" | "isotopes" | "equilibrium" | "buffer" | "electron-config";
 const definitions: Record<Mode,{title:string;intro:string;a:string;aUnit:string;aMin:number;aMax:number;b:string;bUnit:string;bMin:number;bMax:number;formula:string}> = {
  boyle:{title:"قانون بويل للغازات",intro:"ثبّت درجة الحرارة وغيّر الضغط لتلاحظ كيف يتغير حجم كمية محددة من الغاز.",a:"الضغط الابتدائي",aUnit:"kPa",aMin:50,aMax:300,b:"الضغط النهائي",bUnit:"kPa",bMin:50,bMax:300,formula:"P₁V₁ = P₂V₂"},
  charles:{title:"قانون شارل",intro:"عند ثبوت الضغط، يتناسب حجم الغاز طردياً مع درجة حرارته المطلقة بالكلفن.",a:"الحجم الابتدائي",aUnit:"لتر",aMin:1,aMax:20,b:"درجة الحرارة النهائية",bUnit:"K",bMin:150,bMax:600,formula:"V₁ ÷ T₁ = V₂ ÷ T₂ (T₁ = 300 K)"},
@@ -13,7 +13,15 @@ const definitions: Record<Mode,{title:string;intro:string;a:string;aUnit:string;
  activation:{title:"طاقة التنشيط",intro:"قارن أثر طاقة التنشيط ودرجة الحرارة في ثابت سرعة تفاعل افتراضي باستخدام معادلة أرهينيوس.",a:"طاقة التنشيط",aUnit:"kJ/mol",aMin:10,aMax:100,b:"درجة الحرارة",bUnit:"K",bMin:250,bMax:600,formula:"k ∝ e^(−Ea / RT) ، R = 0.008314 kJ/mol·K"},
  electrochemistry:{title:"الخلية الجلفانية",intro:"غيّر جهدي الاختزال القياسيين لنصفي الخلية واحسب فرق الجهد القياسي.",a:"جهد الكاثود",aUnit:"V × 100",aMin:-200,aMax:150,b:"جهد الآنود",bUnit:"V × 100",bMin:-200,bMax:150,formula:"E°cell = E°cathode − E°anode"},
  molarity:{title:"تركيز المحاليل المولاري",intro:"غيّر كمية المذاب وحجم المحلول لملاحظة أثر كل منهما في التركيز المولاري.",a:"كمية المذاب",aUnit:"mol × 10",aMin:1,aMax:100,b:"حجم المحلول",bUnit:"L × 10",bMin:1,bMax:100,formula:"M = n ÷ V"},
- yield:{title:"النسبة المئوية للمردود",intro:"قارن الناتج الفعلي بالناتج النظري لتحديد كفاءة التفاعل.",a:"الناتج الفعلي",aUnit:"جم",aMin:1,aMax:100,b:"الناتج النظري",bUnit:"جم",bMin:1,bMax:100,formula:"% المردود = (الناتج الفعلي ÷ النظري) × 100"}
+ yield:{title:"النسبة المئوية للمردود",intro:"قارن الناتج الفعلي بالناتج النظري لتحديد كفاءة التفاعل.",a:"الناتج الفعلي",aUnit:"جم",aMin:1,aMax:100,b:"الناتج النظري",bUnit:"جم",bMin:1,bMax:100,formula:"% المردود = (الناتج الفعلي ÷ النظري) × 100"},
+ "partial-pressure":{title:"الضغط الجزئي للغازات",intro:"غيّر الكسر المولي لأحد الغازات والضغط الكلي لمزيج افتراضي لتحديد ضغطه الجزئي.",a:"الكسر المولي × 100",aUnit:"",aMin:1,aMax:99,b:"الضغط الكلي",bUnit:"kPa",bMin:50,bMax:300,formula:"Pᵢ = Xᵢ × Ptotal"},
+ dilution:{title:"تخفيف المحاليل",intro:"غيّر التركيز الابتدائي والحجم النهائي لتقدير التركيز بعد إضافة المذيب مع ثبات كمية المذاب.",a:"التركيز الابتدائي",aUnit:"mol/L × 10",aMin:1,aMax:100,b:"الحجم النهائي",bUnit:"mL",bMin:10,bMax:1000,formula:"C₁V₁ = C₂V₂ (حجم ابتدائي 10 mL)"},
+ composition:{title:"النسبة المئوية للتركيب",intro:"غيّر كتلة العنصر وكتلة العينة لحساب النسبة المئوية الكتلية.",a:"كتلة العنصر",aUnit:"جم",aMin:1,aMax:100,b:"كتلة العينة",bUnit:"جم",bMin:10,bMax:200,formula:"% الكتلة = كتلة العنصر ÷ كتلة العينة × 100"},
+ isotopes:{title:"متوسط الكتلة الذرية للنظائر",intro:"غيّر كتل نظيرين ونسبة وفرة النظير الأول لحساب المتوسط الوزني للكتلة الذرية.",a:"كتلة النظير الأول",aUnit:"u",aMin:10,aMax:100,b:"وفرة النظير الأول",bUnit:"%",bMin:1,bMax:99,formula:"الكتلة المتوسطة = Σ(كتلة النظير × وفرة النظير)"},
+ equilibrium:{title:"حاصل التفاعل والاتزان",intro:"قارن حاصل التفاعل Q بثابت الاتزان K لتحديد اتجاه التغير المتوقع نحو الاتزان.",a:"حاصل التفاعل Q × 10",aUnit:"",aMin:1,aMax:200,b:"ثابت الاتزان K × 10",bUnit:"",bMin:1,bMax:200,formula:"Q < K: الاتجاه نحو النواتج ؛ Q > K: نحو المتفاعلات"},
+ buffer:{title:"المحاليل المنظمة",intro:"غيّر نسبة القاعدة المرافقة إلى الحمض الضعيف لتقدير pH لمحلول منظم افتراضي.",a:"نسبة القاعدة إلى الحمض × 10",aUnit:"",aMin:1,aMax:100,b:"قيمة pKa × 10",bUnit:"",bMin:20,bMax:80,formula:"pH = pKa + log([A⁻]/[HA])"},
+ "electron-config":{title:"التوزيع الإلكتروني المبسط",intro:"غيّر العدد الذري لعنصر افتراضي من العناصر الأولى وشاهد توزيع الإلكترونات على مستويات الطاقة.",a:"العدد الذري",aUnit:"إلكترون",aMin:1,aMax:20,b:"الشحنة",bUnit:"شحنة موجبة × 1",bMin:0,bMax:3,formula:"توزيع مبسط للمستويات: 2 ، 8 ، 8"}
+
 };
 
 export default function ChemistryDiscoverySimulation({mode}:{mode:Mode}) {
@@ -30,6 +38,13 @@ export default function ChemistryDiscoverySimulation({mode}:{mode:Mode}) {
    case "electrochemistry":return [{label:"فرق الجهد القياسي",value:((a-b)/100).toFixed(2),unit:"فولت"},{label:"اتجاه تلقائية التفاعل",value:a>b?"تلقائي قياسياً":"غير تلقائي قياسياً",unit:"وفق القيم المدخلة"}];
    case "molarity":return [{label:"التركيز المولاري",value:(a/b).toFixed(3),unit:"mol/L"},{label:"الحجم",value:(b/10).toFixed(1),unit:"لتر"}];
    case "yield":return [{label:"النسبة المئوية للمردود",value:(a/b*100).toFixed(1),unit:"%"},{label:"الفرق عن الناتج النظري",value:(b-a).toFixed(1),unit:"جم"}];
+   case "partial-pressure":return [{label:"الضغط الجزئي",value:(a/100*b).toFixed(2),unit:"kPa"},{label:"الضغط المتبقي لبقية الغازات",value:(b*(1-a/100)).toFixed(2),unit:"kPa"}];
+   case "dilution":return [{label:"التركيز النهائي",value:(a/10*10/b).toFixed(3),unit:"mol/L"},{label:"حجم المحلول النهائي",value:String(b),unit:"mL"}];
+   case "composition":return [{label:"النسبة المئوية الكتلية",value:(a/b*100).toFixed(2),unit:"%"},{label:"كتلة بقية مكونات العينة",value:(b-a).toFixed(1),unit:"جم"}];
+   case "isotopes":{const m2= a+2;return [{label:"متوسط الكتلة الذرية",value:(a*b/100+m2*(1-b/100)).toFixed(3),unit:"u"},{label:"وفرة النظير الثاني",value:String(100-b),unit:"%"}];}
+   case "equilibrium":return [{label:"مقارنة Q و K",value:a===b?"عند الاتزان":a<b?"يتجه نحو النواتج":"يتجه نحو المتفاعلات",unit:""},{label:"النسبة Q/K",value:(a/b).toFixed(2),unit:""}];
+   case "buffer":return [{label:"الرقم الهيدروجيني pH",value:(b/10+Math.log10(a/10)).toFixed(2),unit:""},{label:"نسبة القاعدة إلى الحمض",value:(a/10).toFixed(1),unit:""}];
+   case "electron-config":{const electrons=Math.max(0,a-b);const shells=[Math.min(2,electrons),Math.min(8,Math.max(0,electrons-2)),Math.max(0,electrons-10)];return [{label:"توزيع الإلكترونات",value:shells.join(" ، "),unit:"من الداخل للخارج"},{label:"عدد الإلكترونات",value:String(electrons),unit:"إلكترون"}];}
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 "use client";
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -31,7 +32,7 @@ export default function StudentLoginPage(){
   return <main className="relative grid min-h-screen overflow-hidden bg-[#0b1f3a] px-4 py-10 md:grid-cols-2 md:p-0" dir="rtl">
     <div className="pointer-events-none absolute inset-0 opacity-30" style={{backgroundImage:"radial-gradient(circle at 20% 20%,#14b8a6,transparent 32%),radial-gradient(circle at 85% 85%,#2563eb,transparent 35%)"}}/>
     <section className="relative z-10 flex flex-col justify-center px-2 py-8 text-white md:px-14 lg:px-24">
-      <a href="/" className="mb-14 flex items-center gap-3 text-xl font-black"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400 text-2xl text-slate-950">⚗</span>Virtual Labs</a>
+      <Link href="/" className="mb-14 flex items-center gap-3 text-xl font-black"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400 text-2xl text-slate-950">⚗</span>Virtual Labs</Link>
       <span className="text-sm font-black text-teal-300">مساحة الطالب التعليمية</span>
       <h1 className="mt-4 text-4xl font-black leading-tight md:text-5xl">أهلاً بعودتك إلى عالم التجارب</h1>
       <p className="mt-5 max-w-lg leading-9 text-slate-300">سجّل دخولك وتابع رحلتك في المعامل الافتراضية، واستكشف التجارب وتعلّم بالتطبيق.</p>
@@ -39,7 +40,7 @@ export default function StudentLoginPage(){
     </section>
     <section className="relative z-10 flex items-center justify-center py-8 md:bg-white md:px-8">
       <div className="w-full max-w-md rounded-[2rem] bg-white p-7 shadow-2xl md:p-10">
-        <a href="/" className="text-sm font-bold text-slate-400 hover:text-teal-700">← العودة للرئيسية</a>
+        <Link href="/" className="text-sm font-bold text-slate-400 hover:text-teal-700">← العودة للرئيسية</Link>
         <div className="mt-8"><span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-black text-teal-800">بوابة الطالب</span><h2 className="mt-4 text-3xl font-black text-slate-950">تسجيل الدخول</h2><p className="mt-2 leading-7 text-slate-500">أدخل بيانات حسابك للمتابعة.</p></div>
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <div><label htmlFor="student-email" className="mb-2 block text-sm font-extrabold text-slate-700">البريد الإلكتروني</label><input id="student-email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-left outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10" dir="ltr"/></div>
@@ -47,7 +48,7 @@ export default function StudentLoginPage(){
           {error&&<p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-7 text-rose-800">{error}</p>}
           <button disabled={busy} className="w-full rounded-xl bg-gradient-to-l from-teal-600 to-cyan-600 px-5 py-4 font-black text-white shadow-lg shadow-teal-600/20 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">{busy?"جارٍ تسجيل الدخول...":"دخول إلى المنصة ←"}</button>
         </form>
-        <p className="mt-7 text-center text-sm leading-7 text-slate-500">ليس لديك حساب؟ <a href="/signup" className="font-black text-teal-700 hover:underline">أنشئ حساب طالب مجانًا</a></p>
+        <p className="mt-7 text-center text-sm leading-7 text-slate-500">ليس لديك حساب؟ <Link href="/signup" className="font-black text-teal-700 hover:underline">أنشئ حساب طالب مجانًا</Link></p>
       </div>
     </section>
   </main>;

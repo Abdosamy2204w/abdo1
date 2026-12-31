@@ -11,8 +11,8 @@ export default function HomePage() {
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
       <div className="container flex min-h-[78px] flex-wrap items-center justify-between gap-4 py-3">
         <a href="/" className="flex items-center gap-3 text-xl font-black text-slate-900"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-2xl text-white shadow-lg">⚗</span><span>Virtual <span className="text-teal-600">Labs</span><small className="block text-[10px] font-bold tracking-widest text-slate-400">LEARN · EXPLORE · DISCOVER</small></span></a>
-        <nav className="flex flex-wrap items-center gap-5 text-sm font-bold text-slate-600"><a href="/">الرئيسية</a><a href="#laboratories">المعامل</a><a href="#features">مميزاتنا</a><a href="#team">فريق العمل</a></nav>
-        <a href="/login" className="primary-button">دخول الطالب <span>←</span></a>
+        <nav className="flex flex-wrap items-center gap-5 text-sm font-bold text-slate-600"><a href="/">الرئيسية</a><a href="#laboratories">المعامل</a><a href="#features">مميزاتنا</a><a href="#team">فريق العمل</a><a href="/courses">الكورسات</a><a href="/curriculum">تجارب المناهج</a></nav>
+        <div className="flex flex-wrap items-center gap-2"><a href="/signup" className="rounded-xl bg-teal-50 px-4 py-3 text-sm font-black text-teal-800 transition hover:bg-teal-100">إنشاء حساب</a><a href="/student/dashboard" className="rounded-xl px-3 py-3 text-sm font-bold text-slate-600 hover:text-teal-700">لوحة الطالب</a><a href="/login" className="primary-button">دخول الطالب <span>←</span></a></div>
       </div>
     </header>
     <section className="relative isolate overflow-hidden bg-[#0b1f3a] py-20 text-white md:py-28">
@@ -21,7 +21,7 @@ export default function HomePage() {
         <div className="max-w-3xl"><span className="inline-flex rounded-full border border-teal-300/30 bg-teal-300/10 px-4 py-2 text-sm font-extrabold text-teal-200">منصة تعليمية علمية تفاعلية</span>
           <h1 className="mt-7 text-4xl font-black leading-[1.35] tracking-tight md:text-6xl">العلم مش مجرد درس…<span className="block text-teal-300">العلم تجربة تقدر تعيشها</span></h1>
           <p className="mt-6 max-w-2xl text-base leading-9 text-slate-300 md:text-lg">ادخل معامل افتراضية، نفّذ التجارب بنفسك، غيّر المتغيرات، وشاهد النتائج لحظة بلحظة — كل ده من مكان واحد.</p>
-          <div className="mt-9 flex flex-wrap gap-3"><a href="#laboratories" className="rounded-2xl bg-teal-400 px-7 py-4 font-black text-slate-950 shadow-xl shadow-teal-950/30 transition hover:-translate-y-1">ابدأ الاستكشاف ←</a><a href="/login" className="rounded-2xl border border-white/20 bg-white/5 px-7 py-4 font-extrabold text-white backdrop-blur hover:bg-white/10">دخول الطالب</a></div>
+          <div className="mt-9 flex flex-wrap gap-3"><a href="#laboratories" className="rounded-2xl bg-teal-400 px-7 py-4 font-black text-slate-950 shadow-xl shadow-teal-950/30 transition hover:-translate-y-1">ابدأ الاستكشاف ←</a><a href="/signup" className="rounded-2xl border border-white/20 bg-white/5 px-7 py-4 font-extrabold text-white backdrop-blur hover:bg-white/10">إنشاء حساب طالب</a><a href="/login" className="rounded-2xl border border-white/20 bg-white/5 px-7 py-4 font-extrabold text-white backdrop-blur hover:bg-white/10">دخول الطالب</a></div>
           <div className="mt-12 flex flex-wrap gap-8 text-sm text-slate-300"><div><b className="block text-2xl font-black text-white">28+</b>تجربة علمية</div><div><b className="block text-2xl font-black text-white">5</b>معامل تعليمية</div><div><b className="block text-2xl font-black text-white">24/7</b>تعلم في أي وقت</div></div>
         </div>
         <div className="relative mx-auto grid aspect-square w-full max-w-[420px] place-items-center rounded-[3rem] border border-white/10 bg-white/[.04] shadow-2xl backdrop-blur">

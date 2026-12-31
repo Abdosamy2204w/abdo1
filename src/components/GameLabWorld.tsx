@@ -55,7 +55,7 @@ function LabDoor({ lab, onEnter, near }: { lab: Lab; onEnter: () => void; near: 
     <mesh position={[0, 3.18, 0.1]}><boxGeometry args={[2.9, 0.12, 0.32]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={1.1} /></mesh>
     <mesh position={[-1.42, 1.55, 0.31]}><boxGeometry args={[0.055, 2.9, 0.035]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={1.8} /></mesh>
     <mesh position={[1.42, 1.55, 0.31]}><boxGeometry args={[0.055, 2.9, 0.035]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={1.8} /></mesh>
-    <mesh position={[0, 0.08, 0.85]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><cylinderGeometry args={[1.85, 1.85, 0.08, 48]} /><meshStandardMaterial color="#064e3b" roughness={0.8} /></mesh>
+    <mesh position={[0, 0.08, 0.85]} receiveShadow><cylinderGeometry args={[1.85, 1.85, 0.08, 48]} /><meshStandardMaterial color="#064e3b" roughness={0.8} /></mesh>
     <mesh position={[0, 0.13, 0.85]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[1.45, 1.68, 48]} /><meshBasicMaterial color={lab.color} /></mesh>
     <Html position={[0, 3.65, 0]} center distanceFactor={12} style={{ pointerEvents: "none", width: 180, textAlign: "center" }}>
       <div dir="rtl" className="rounded-xl border border-white/20 bg-emerald-950/90 px-3 py-2 text-white shadow-xl">

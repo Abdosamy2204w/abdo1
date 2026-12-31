@@ -603,3 +603,23 @@ grant execute on function public.get_lesson_gate(uuid) to anon, authenticated;
 grant select on public.assignments to anon, authenticated;
 grant select, insert, update, delete on public.assignments to authenticated;
 grant select, insert, update on public.assignment_submissions to authenticated;
+
+-- Restrict student submissions to their own grade and prevent student-side
+-- edits to grading fields; only the owning teacher can update grades.
+drop policy if exists "Students submit own assignment" on public.assignment_submissions;
+create policy "Students submit own assignment" on public.assignment_submissions
+for insert to authenticated with check (
+  student_id = auth.uid()
+  and exists (
+    select 1 from public.profiles p
+    join public.assignments a on a.grade_level = p.grade_level
+    where p.id = auth.uid() and p.role = 'student' and a.id = assignment_id
+  )
+  and exists (
+    select 1 from public.assignments a where a.id = assignment_id and a.is_published
+      and (a.due_at is null or a.due_at >= now())
+  )
+);
+drop policy if exists "Students edit own ungraded submission" on public.assignment_submissions;
+
+grant select on public.profiles to anon;

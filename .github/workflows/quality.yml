@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
@@ -64,12 +64,14 @@ jobs:
           fi
           cat /tmp/virtual-labs-health.json
           node -e "const h=require('/tmp/virtual-labs-health.json'); if(h.status!=='ok'||h.checks?.supabaseConfiguration!=='configured') process.exit(1)"
-          curl --fail --silent --show-error http://127.0.0.1:3000/ > /dev/null
+          for route in / /labs /labs/chemistry /labs/physics /labs/biology /labs/anatomy /labs/models-3d /labs/world /courses /practice /assistant /login /signup /experiments/physics-1; do
+            curl --fail --silent --show-error "http://127.0.0.1:3000$route" > /dev/null
+          done
       - name: Capture application screenshots
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          npx --yes playwright@1.56.1 install --with-deps chromium
+          npx --yes playwright@1.56.1 install chromium
           npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/ artifacts/home-desktop.png
           npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "390,844" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/ artifacts/home-mobile.png
           npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/labs artifacts/labs.png

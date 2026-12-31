@@ -516,3 +516,29 @@ create policy "Admins manage manual payment methods" on public.manual_payment_me
 for all to authenticated using (public.is_admin()) with check (public.is_admin());
 grant select on public.manual_payment_methods to anon, authenticated;
 grant insert, update, delete on public.manual_payment_methods to authenticated;
+
+
+-- Paid access also protects question posting, quiz attempts, and assignments.
+drop policy if exists "Students ask questions" on public.discussion_questions;
+create policy "Students ask questions with course access" on public.discussion_questions
+for insert to authenticated with check (
+  student_id=auth.uid()
+  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='student')
+  and public.has_course_access(course_id)
+);
+
+drop policy if exists "Published assignments are visible" on public.assignments;
+create policy "Assignments visible with course access" on public.assignments
+for select to anon, authenticated using (
+  teacher_id=auth.uid() or public.is_admin()
+  or (is_published and public.has_course_access(course_id))
+);
+
+drop policy if exists "Students submit own assignment" on public.assignment_submissions;
+create policy "Students submit own paid assignment" on public.assignment_submissions
+for insert to authenticated with check (
+  student_id=auth.uid()
+  and exists(select 1 from public.profiles p where p.id=auth.uid() and p.role='student')
+  and exists(select 1 from public.assignments a where a.id=assignment_id and a.is_published
+    and (a.due_at is null or a.due_at>=now()) and public.has_course_access(a.course_id))
+);

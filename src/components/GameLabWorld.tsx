@@ -333,9 +333,10 @@ export default function GameLabWorld() {
   const [help, setHelp] = useState(true);
   const [catalogSubject, setCatalogSubject] = useState("الكل");
   const [catalogQuery, setCatalogQuery] = useState("");
+  const [activeExperiment, setActiveExperiment] = useState<(typeof experimentCatalog)[number] | null>(null);
   const visibleExperiments = experimentCatalog.filter(item => (catalogSubject === "الكل" || item.subject === catalogSubject) && (item.title.includes(catalogQuery.trim()) || item.id.includes(catalogQuery.trim())));
   const enter = useCallback((lab: Lab) => router.push(lab.href), [router]);
-  const startExperiment = useCallback((lab: Lab, number: number) => { if (lab.subjectKey) router.push(`/experiments/${lab.subjectKey}-${number}`); }, [router]);
+  const startExperiment = useCallback((lab: Lab, number: number) => { if (lab.subjectKey) setActiveExperiment(experimentCatalog.find(item => item.id === `${lab.subjectKey}-${number}`) ?? null); }, []);
   const move = (key: string, pressed: boolean) => {
     const eventName = pressed ? "keydown" : "keyup";
     window.dispatchEvent(new KeyboardEvent(eventName, { key }));
@@ -359,7 +360,7 @@ export default function GameLabWorld() {
           {["الكل", "الفيزياء", "الكيمياء", "الأحياء", "التشريح"].map(subject => <button key={subject} onClick={() => setCatalogSubject(subject)} className={`rounded-lg px-2 py-1.5 text-[11px] font-bold ${catalogSubject === subject ? "bg-emerald-300 text-emerald-950" : "bg-white/10 text-emerald-100"}`}>{subject}</button>)}
         </div>
         <div className="mt-2 flex-1 space-y-1 overflow-y-auto pr-1">
-          {visibleExperiments.map(item => <button key={item.id} onClick={() => router.push(`/experiments/${item.id}`)} className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.06] px-3 py-2 text-right hover:border-emerald-300/40 hover:bg-emerald-700/50">
+          {visibleExperiments.map(item => <button key={item.id} onClick={() => setActiveExperiment(item)} className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.06] px-3 py-2 text-right hover:border-emerald-300/40 hover:bg-emerald-700/50">
             <span className="min-w-0"><span className="block truncate text-xs font-bold text-white">{item.title}</span><span className="mt-0.5 block text-[10px] text-emerald-200/70">{item.subject}</span></span>
             <span className="shrink-0 text-[10px] font-black text-emerald-200">ابدأ ↗</span>
           </button>)}
@@ -382,6 +383,15 @@ export default function GameLabWorld() {
       </div>
       {nearby && <div className="absolute bottom-4 right-4 max-h-[52%] w-[min(390px,calc(100%-1.5rem))] overflow-hidden rounded-2xl border border-emerald-300/40 bg-emerald-950/95 p-4 shadow-2xl"><div className="flex items-center justify-between gap-2"><div><div className="text-xs text-emerald-200">أنت بالقرب من محطة</div><div className="font-black">{nearby.title}</div></div><button onClick={() => enter(nearby)} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold text-white">استكشف المعمل</button></div>{nearby.subjectKey && nearby.experimentCount ? <><p className="mt-3 text-xs leading-5 text-emerald-100/80">اختار أي تجربة من محطات هذا المعمل وابدأ المحاكاة مباشرة.</p><div className="mt-3 grid max-h-48 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">{Array.from({ length: nearby.experimentCount }, (_, index) => index + 1).map(number => <button key={`${nearby.subjectKey}-${number}`} onClick={() => startExperiment(nearby, number)} className="rounded-lg border border-emerald-300/20 bg-emerald-800/70 px-2 py-2 text-xs font-bold text-emerald-50 hover:bg-emerald-600">تجربة {number}</button>)}</div></> : <p className="mt-3 text-xs text-emerald-100/80">المعمل للاستكشاف والنماذج التفاعلية.</p>}</div>}
     </section>
+      {activeExperiment && <div className="fixed inset-0 z-50 flex items-center justify-center bg-emerald-950/90 p-2 backdrop-blur-sm sm:p-5">
+        <section className="flex h-[96vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-emerald-200/30 bg-white shadow-2xl">
+          <header className="flex shrink-0 items-center justify-between gap-3 bg-emerald-950 px-4 py-3 text-white">
+            <div className="min-w-0"><div className="text-[10px] font-bold text-emerald-300">تجربة داخل العالم الافتراضي · {activeExperiment.subject}</div><h2 className="truncate text-sm font-black sm:text-lg">{activeExperiment.title}</h2></div>
+            <button onClick={() => setActiveExperiment(null)} className="shrink-0 rounded-lg border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10">العودة للعالم ✕</button>
+          </header>
+          <iframe title={activeExperiment.title} src={`/experiments/${activeExperiment.id}`} className="min-h-0 w-full flex-1 border-0 bg-white" />
+        </section>
+      </div>}
     <footer className="mx-auto max-w-5xl px-4 py-6 text-center text-xs leading-6 text-slate-400">استكشف المعامل، اقترب من بوابة المادة، ثم ادخل لتبدأ التجربة. التجارب التفاعلية تُفتح داخل كل معمل.</footer>
   </main>;
 }

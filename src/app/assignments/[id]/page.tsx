@@ -5,7 +5,7 @@ import {useParams,useRouter} from "next/navigation";
 import {getSupabaseBrowserClient} from "@/lib/supabaseClient";
 import type { User } from "@supabase/supabase-js";
 type AssignmentRecord = { id: string; title: string; description: string; due_at: string | null; max_score: number; course_id: string };
-type AssignmentSubmission = { id: string; answer_text: string; score: number | null; feedback: string | null; graded_at: string | null; submitted_at: string };
+type AssignmentSubmission = { id: string; answer_text: string; score?: number | null; feedback?: string | null; graded_at?: string | null; submitted_at?: string };
 
 export default function AssignmentPage(){
  const {id}=useParams<{id:string}>(),router=useRouter(),supabase=getSupabaseBrowserClient();const [assignment,setAssignment]=useState<AssignmentRecord | null>(null),[user,setUser]=useState<User | null>(null),[answer,setAnswer]=useState(""),[submission,setSubmission]=useState<AssignmentSubmission | null>(null),[error,setError]=useState(""),[message,setMessage]=useState("");

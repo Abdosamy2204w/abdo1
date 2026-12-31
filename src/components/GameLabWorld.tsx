@@ -74,12 +74,19 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
   const moving = useRef(false);
   const facing = useRef(0);
   const keys = useRef<Record<string, boolean>>({});
+  const nearbyLab = useRef<Lab | null>(null);
   const [nearId, setNearId] = useState<string | null>(null);
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
-      keys.current[event.key.toLowerCase()] = true;
+      const key = event.key.toLowerCase();
+      if ((key === "e" || key === "enter") && !event.repeat && nearbyLab.current) {
+        event.preventDefault();
+        onEnter(nearbyLab.current);
+        return;
+      }
+      keys.current[key] = true;
     };
     const up = (event: KeyboardEvent) => { keys.current[event.key.toLowerCase()] = false; };
     const clear = () => { keys.current = {}; };
@@ -87,7 +94,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
     window.addEventListener("keyup", up);
     window.addEventListener("blur", clear);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", clear); };
-  }, []);
+  }, [onEnter]);
 
   useFrame((state, delta) => {
     const k = keys.current;
@@ -104,6 +111,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
     state.camera.lookAt(playerPosition.current.x, 0.8, playerPosition.current.z - 2);
     const closest = labs.map(lab => ({ lab, distance: Math.hypot(playerPosition.current.x - lab.position[0], playerPosition.current.z - lab.position[2]) })).sort((a,b) => a.distance - b.distance)[0];
     const next = closest && closest.distance < 3.1 ? closest.lab : null;
+    nearbyLab.current = next;
     if ((next?.title ?? null) !== nearId) {
       setNearId(next?.title ?? null);
       setNearby(next);
@@ -156,8 +164,8 @@ export default function GameLabWorld() {
       </Canvas>
       {help && <div className="absolute right-4 top-4 max-w-[230px] rounded-2xl border border-white/15 bg-emerald-950/85 p-4 text-sm shadow-xl">
         <div className="font-black text-emerald-200">تحكّم في شخصيتك</div>
-        <p className="mt-2 leading-6 text-slate-200">استخدم W A S D أو الأسهم للحركة. اقترب من بوابة المعمل ثم اضغط «ادخل المعمل».</p>
-        <p className="mt-2 text-xs text-slate-400">على الهاتف اضغط مطولًا على أزرار الاتجاهات للتحرك، واقترب من بوابة المعمل للدخول.</p>
+        <p className="mt-2 leading-6 text-slate-200">استخدم W A S D أو الأسهم للحركة. اقترب من بوابة المعمل واضغط E أو Enter، أو اضغط زر الدخول.</p>
+        <p className="mt-2 text-xs text-slate-400">على الهاتف اضغط مطولًا على أزرار الاتجاهات للتحرك، ثم استخدم زر الدخول الذي يظهر بالقرب من المعمل.</p>
       </div>}
       <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1 md:hidden">
         <span />

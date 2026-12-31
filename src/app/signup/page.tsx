@@ -60,7 +60,7 @@ export default function StudentSignupPage() {
       if (signupError) throw signupError;
 
       if (data.session) {
-        router.push("/labs");
+        router.push("/student/dashboard");
         router.refresh();
         return;
       }

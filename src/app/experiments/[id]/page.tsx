@@ -71,17 +71,17 @@ export default async function ExperimentPage({ params }: { params: Promise<{ id:
   }
   const Simulation = experiment.component;
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,#e0f2fe,transparent_45%),#f8fafc] px-4 py-8 md:py-12" dir="rtl">
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,#d1fae5,transparent_45%),#f0fdf4] px-4 py-8 md:py-12" dir="rtl">
       <div className="mx-auto max-w-6xl">
-        <Link href={`/labs/${experiment.subject === "الفيزياء" ? "physics" : experiment.subject === "الكيمياء" ? "chemistry" : experiment.subject === "الأحياء" ? "biology" : "anatomy"}`} className="mb-6 inline-flex font-bold text-teal-800 hover:text-teal-950">← العودة إلى معمل {experiment.subject}</Link>
+        <Link href={`/labs/${experiment.subject === "الفيزياء" ? "physics" : experiment.subject === "الكيمياء" ? "chemistry" : experiment.subject === "الأحياء" ? "biology" : "anatomy"}`} className="mb-6 inline-flex font-bold text-emerald-800 hover:text-emerald-950">← العودة إلى معمل {experiment.subject}</Link>
         <header className="mb-7 overflow-hidden rounded-3xl border border-white bg-white/90 p-6 shadow-lg md:p-9">
-          <span className="rounded-full bg-teal-50 px-4 py-2 text-sm font-extrabold text-teal-800">مختبر {experiment.subject}</span>
+          <span className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-extrabold text-emerald-800">مختبر {experiment.subject}</span>
           <h1 className="mt-5 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">{experiment.title}</h1>
           <p className="mt-3 max-w-3xl text-base leading-8 text-slate-600">{experiment.description}</p>
         </header>
-        <section className="rounded-3xl border border-slate-200 bg-white p-3 shadow-xl md:p-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div><span className="text-xs font-bold text-teal-700">التجربة التفاعلية</span><h2 className="mt-1 text-xl font-black text-slate-900">مساحة المحاكاة</h2></div>
+        <section className="rounded-3xl border border-emerald-100 bg-white p-3 shadow-xl md:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-emerald-100 pb-4">
+            <div><span className="text-xs font-bold text-emerald-700">التجربة التفاعلية</span><h2 className="mt-1 text-xl font-black text-slate-900">مساحة المحاكاة</h2></div>
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">جاهزة للتجربة</span>
           </div>
           <Simulation />

@@ -66,6 +66,13 @@ const ChemistryActivation = () => <ChemistryDiscoverySimulation mode="activation
 const ChemistryElectrochemistry = () => <ChemistryDiscoverySimulation mode="electrochemistry" />;
 const ChemistryMolarity = () => <ChemistryDiscoverySimulation mode="molarity" />;
 const ChemistryYield = () => <ChemistryDiscoverySimulation mode="yield" />;
+const ChemistryPartialPressure = () => <ChemistryDiscoverySimulation mode="partial-pressure" />;
+const ChemistryDilution = () => <ChemistryDiscoverySimulation mode="dilution" />;
+const ChemistryComposition = () => <ChemistryDiscoverySimulation mode="composition" />;
+const ChemistryIsotopes = () => <ChemistryDiscoverySimulation mode="isotopes" />;
+const ChemistryEquilibrium = () => <ChemistryDiscoverySimulation mode="equilibrium" />;
+const ChemistryBuffer = () => <ChemistryDiscoverySimulation mode="buffer" />;
+const ChemistryElectronConfig = () => <ChemistryDiscoverySimulation mode="electron-config" />;
 const BiologyEnzyme = () => <BiologyDiscoverySimulation mode="enzyme" />;
 const BiologyInheritance = () => <BiologyDiscoverySimulation mode="inheritance" />;
 const BiologySelection = () => <BiologyDiscoverySimulation mode="selection" />;
@@ -132,6 +139,13 @@ const experiments: Record<string, Experiment> = {
   "chemistry-17": { title: "الخلية الجلفانية", subject: "الكيمياء", description: "احسب فرق الجهد القياسي لنصفي خلية افتراضيين.", component: ChemistryElectrochemistry },
   "chemistry-18": { title: "تركيز المحاليل المولاري", subject: "الكيمياء", description: "غيّر كمية المذاب وحجم المحلول واحسب المولارية.", component: ChemistryMolarity },
   "chemistry-19": { title: "النسبة المئوية للمردود", subject: "الكيمياء", description: "قارن الناتج الفعلي بالنظري واحسب كفاءة التفاعل.", component: ChemistryYield },
+  "chemistry-20": { title: "الضغط الجزئي للغازات", subject: "الكيمياء", description: "احسب الضغط الجزئي من الكسر المولي والضغط الكلي.", component: ChemistryPartialPressure },
+  "chemistry-21": { title: "تخفيف المحاليل", subject: "الكيمياء", description: "احسب التركيز بعد التخفيف مع ثبات كمية المذاب.", component: ChemistryDilution },
+  "chemistry-22": { title: "النسبة المئوية للتركيب", subject: "الكيمياء", description: "احسب النسبة المئوية الكتلية لعنصر في عينة.", component: ChemistryComposition },
+  "chemistry-23": { title: "متوسط الكتلة الذرية للنظائر", subject: "الكيمياء", description: "احسب المتوسط الوزني لكتل نظيرين ووفرتيهما.", component: ChemistryIsotopes },
+  "chemistry-24": { title: "حاصل التفاعل والاتزان", subject: "الكيمياء", description: "قارن Q وK لتحديد اتجاه التحول نحو الاتزان.", component: ChemistryEquilibrium },
+  "chemistry-25": { title: "المحاليل المنظمة", subject: "الكيمياء", description: "استخدم معادلة هندرسون-هاسلبالخ لتقدير pH.", component: ChemistryBuffer },
+  "chemistry-26": { title: "التوزيع الإلكتروني المبسط", subject: "الكيمياء", description: "وزّع الإلكترونات على مستويات الطاقة لعناصر أول 20.", component: ChemistryElectronConfig },
   "biology-1": { title: "الانتشار", subject: "الأحياء", description: "تعرف على انتقال الجزيئات بين مناطق التركيز المختلفة.", component: DiffusionSimulation },
   "biology-2": { title: "الخاصية الأسموزية", subject: "الأحياء", description: "استكشف حركة الماء عبر الغشاء شبه المنفذ.", component: OsmosisSimulation },
   "biology-3": { title: "الانقسام الميتوزي", subject: "الأحياء", description: "تعرف على مراحل انقسام الخلية.", component: CellDivisionSimulation },

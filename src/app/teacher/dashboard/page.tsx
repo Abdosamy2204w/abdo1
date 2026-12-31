@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient, GRADE_OPTIONS, gradeLabel } from "@/lib/supabaseClient";
@@ -94,11 +95,13 @@ export default function TeacherDashboardPage() {
       if (!supabase) return { error: { message: "إعداد Supabase غير مكتمل." } };
       const question = await supabase.from("quiz_questions").insert({ quiz_id: questionForm.quiz_id, prompt: questionForm.prompt }).select("id").single();
       if (question.error || !question.data) return { error: question.error };
-      const options = questionForm.options.filter((value) => value.trim()).map((option_text, position) => ({ question_id: question.data.id, option_text, position }));
-      if (options.length < 2) return { error: { message: "أضف اختيارين على الأقل." } };
+      const filledOptions = questionForm.options.map((option_text, originalIndex) => ({ option_text: option_text.trim(), originalIndex })).filter((option) => option.option_text);
+      if (filledOptions.length < 2) return { error: { message: "أضف اختيارين على الأقل." } };
+      const options = filledOptions.map((option, position) => ({ question_id: question.data.id, option_text: option.option_text, position }));
       const inserted = await supabase.from("quiz_options").insert(options).select("id");
       if (inserted.error || !inserted.data) return { error: inserted.error };
-      const correctOption = inserted.data[Number(questionForm.correct)];
+      const selectedIndex = filledOptions.findIndex((option) => option.originalIndex === Number(questionForm.correct));
+      const correctOption = inserted.data[selectedIndex];
       if (!correctOption) return { error: { message: "حدد الإجابة الصحيحة من الاختيارات المكتملة." } };
       return await supabase.from("quiz_answer_keys").insert({ question_id: question.data.id, correct_option_id: correctOption.id });
     });
@@ -139,13 +142,14 @@ export default function TeacherDashboardPage() {
         <Panel title="إضافة درس وفيديو"><form onSubmit={createLesson} className="space-y-3"><Field label="الوحدة"><select required className="input" value={lessonForm.section_id} onChange={e=>setLessonForm({...lessonForm,section_id:e.target.value})}><option value="">اختر وحدة</option>{sections.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></Field><Field label="اسم الدرس"><input required className="input" value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></Field><Field label="رابط الفيديو"><input type="url" required className="input" dir="ltr" value={lessonForm.video_url} onChange={e=>setLessonForm({...lessonForm,video_url:e.target.value})} placeholder="https://..."/></Field><Field label="وصف الدرس"><textarea className="input" value={lessonForm.description} onChange={e=>setLessonForm({...lessonForm,description:e.target.value})}/></Field><Field label="اختبار مطلوب قبل فتح الفيديو (اختياري)"><select className="input" value={lessonForm.unlock_quiz_id} onChange={e=>setLessonForm({...lessonForm,unlock_quiz_id:e.target.value})}><option value="">بدون اختبار مسبق</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><button className="primary-button w-full">إضافة الدرس</button></form></Panel>
         <Panel title="إضافة سؤال للاختبار"><form onSubmit={addQuestion} className="space-y-3"><Field label="الاختبار"><select required className="input" value={questionForm.quiz_id} onChange={e=>setQuestionForm({...questionForm,quiz_id:e.target.value})}><option value="">اختر اختبارًا</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><Field label="نص السؤال"><textarea required className="input min-h-20" value={questionForm.prompt} onChange={e=>setQuestionForm({...questionForm,prompt:e.target.value})}/></Field>{questionForm.options.map((value,index)=><Field key={index} label={`الاختيار ${index+1}`}><input className="input" value={value} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((v,i)=>i===index?e.target.value:v)})}/></Field>)}<Field label="رقم الإجابة الصحيحة"><select className="input" value={questionForm.correct} onChange={e=>setQuestionForm({...questionForm,correct:e.target.value})}>{questionForm.options.map((_,i)=><option key={i} value={i}>الاختيار {i+1}</option>)}</select></Field><button className="primary-button w-full">حفظ السؤال والإجابة</button></form></Panel>
       </div></>}
+      <Link href="/teacher/assignments" className="primary-button inline-flex">إدارة الواجبات وتصحيح تسليمات الطلاب ←</Link>
       <Panel title="منتدى الأسئلة"><p className="text-slate-600">يمكنك متابعة أسئلة الطلاب والرد عليها من صفحة الكورس العامة. الردود تظهر لجميع زوار الكورس المنشور.</p>{selectedCourse&&<Link href={`/courses/${selectedCourse}`} className="mt-3 inline-block font-black text-teal-700">فتح منتدى الكورس المحدد ←</Link>}</Panel>
     </div>
   </main>;
 }
 
 function Notice({text}:{text:string}) { return <main dir="rtl" className="grid min-h-screen place-items-center bg-slate-50 p-6"><div className="max-w-lg rounded-3xl bg-white p-8 text-center shadow"><h1 className="text-2xl font-black">لوحة المدرس</h1><p className="mt-3 leading-8 text-slate-600">{text}</p><Link href="/login" className="primary-button mt-5">تسجيل الدخول</Link></div></main>; }
-function Panel({title,children}:{title:string;children:React.ReactNode}) { return <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"><h2 className="mb-5 text-xl font-black">{title}</h2>{children}</section>; }
+function Panel({title,children}:{title:string;children:ReactNode}) { return <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"><h2 className="mb-5 text-xl font-black">{title}</h2>{children}</section>; }
 function Field({label,children}:{label:string;children:React.ReactNode}) { return <label className="block"><span className="mb-2 block text-sm font-bold text-slate-700">{label}</span>{children}</label>; }
 function Metric({label,value}:{label:string;value:number}) { return <div className="rounded-2xl bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-black text-teal-700">{value}</p></div>; }
 function Alert({text,kind}:{text:string;kind:"error"|"success"}) { return <p role="status" className={kind==="error"?"rounded-xl bg-rose-50 p-4 text-rose-800":"rounded-xl bg-emerald-50 p-4 text-emerald-800"}>{text}</p>; }

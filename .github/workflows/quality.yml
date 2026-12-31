@@ -86,7 +86,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: virtual-labs-ui-screenshots
-          path: artifacts/*.png
+          path: |
+            artifacts/*.png
+            package-lock.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Stop production server

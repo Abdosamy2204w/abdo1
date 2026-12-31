@@ -69,6 +69,19 @@ function LabDoor({ lab, onEnter, near }: { lab: Lab; onEnter: () => void; near: 
   </group>;
 }
 
+function LabWorkbench({ lab, position, near, onInteract }: { lab: Lab; position: [number, number, number]; near: boolean; onInteract: () => void }) {
+  return <group position={position}>
+    <mesh position={[0, 0.85, 0]} castShadow><boxGeometry args={[1.7, 0.16, 0.85]} /><meshStandardMaterial color="#14532d" metalness={0.25} roughness={0.5} /></mesh>
+    {[-0.65, 0.65].flatMap(x => [-0.28, 0.28].map(z => <mesh key={`${x}-${z}`} position={[x, 0.4, z]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>))}
+    <mesh position={[0.05, 1.12, 0]}><cylinderGeometry args={[0.16, 0.23, 0.42, 18]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={0.5} transparent opacity={0.82} /></mesh>
+    <mesh position={[0.05, 1.4, 0]}><cylinderGeometry args={[0.07, 0.1, 0.18, 16]} /><meshStandardMaterial color="#d1fae5" metalness={0.5} /></mesh>
+    <pointLight position={[0, 1.8, 0]} color={lab.color} intensity={0.7} distance={3} />
+    {near && <Html position={[0, 1.85, 0]} center distanceFactor={9}>
+      <button onClick={onInteract} className="whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-950/95 px-3 py-2 text-xs font-black text-emerald-100 shadow-xl">تفاعل مع التجربة</button>
+    </Html>}
+  </group>;
+}
+
 function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby: (lab: Lab | null) => void }) {
   const playerPosition = useRef(new THREE.Vector3(0, 0, 5));
   const moving = useRef(false);
@@ -76,6 +89,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
   const keys = useRef<Record<string, boolean>>({});
   const nearbyLab = useRef<Lab | null>(null);
   const [nearId, setNearId] = useState<string | null>(null);
+  const [workbenchId, setWorkbenchId] = useState<string | null>(null);
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -109,13 +123,22 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
     }
     state.camera.position.lerp(new THREE.Vector3(playerPosition.current.x, 7.5, playerPosition.current.z + 10), Math.min(1, delta * 3));
     state.camera.lookAt(playerPosition.current.x, 0.8, playerPosition.current.z - 2);
-    const closest = labs.map(lab => ({ lab, distance: Math.hypot(playerPosition.current.x - lab.position[0], playerPosition.current.z - lab.position[2]) })).sort((a,b) => a.distance - b.distance)[0];
-    const next = closest && closest.distance < 3.1 ? closest.lab : null;
+    const targets = labs.map((lab, index) => {
+      const portalDistance = Math.hypot(playerPosition.current.x - lab.position[0], playerPosition.current.z - lab.position[2]);
+      const benchX = lab.position[0] + (index % 2 ? -2.1 : 2.1);
+      const benchZ = lab.position[2] + 1.7;
+      const benchDistance = Math.hypot(playerPosition.current.x - benchX, playerPosition.current.z - benchZ);
+      return { lab, portalDistance, benchDistance };
+    });
+    const closest = [...targets].sort((a, b) => Math.min(a.portalDistance, a.benchDistance) - Math.min(b.portalDistance, b.benchDistance))[0];
+    const next = closest && Math.min(closest.portalDistance, closest.benchDistance) < 3.1 ? closest.lab : null;
+    const activeWorkbench = closest && closest.benchDistance < 2.3 && closest.benchDistance <= closest.portalDistance ? closest.lab : null;
     nearbyLab.current = next;
     if ((next?.title ?? null) !== nearId) {
       setNearId(next?.title ?? null);
       setNearby(next);
     }
+    if ((activeWorkbench?.title ?? null) !== workbenchId) setWorkbenchId(activeWorkbench?.title ?? null);
   });
 
   return <>
@@ -127,16 +150,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
     <mesh position={[-13, 1.4, 0]}><boxGeometry args={[0.35, 2.8, 25]} /><meshStandardMaterial color="#1e293b" /></mesh>
     <mesh position={[13, 1.4, 0]}><boxGeometry args={[0.35, 2.8, 25]} /><meshStandardMaterial color="#1e293b" /></mesh>
     {labs.map(lab => <LabDoor key={lab.title} lab={lab} near={nearId === lab.title} onEnter={() => onEnter(lab)} />)}
-    {labs.map((lab, index) => <group key={lab.title + "-workbench"} position={[lab.position[0] + (index % 2 ? -2.1 : 2.1), 0, lab.position[2] + 1.7]}>
-      <mesh position={[0, 0.85, 0]} castShadow><boxGeometry args={[1.7, 0.16, 0.85]} /><meshStandardMaterial color="#14532d" metalness={0.25} roughness={0.5} /></mesh>
-      <mesh position={[-0.65, 0.4, -0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
-      <mesh position={[0.65, 0.4, -0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
-      <mesh position={[-0.65, 0.4, 0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
-      <mesh position={[0.65, 0.4, 0.28]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>
-      <mesh position={[0.05, 1.12, 0]}><cylinderGeometry args={[0.16, 0.23, 0.42, 18]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={0.3} transparent opacity={0.82} /></mesh>
-      <mesh position={[0.05, 1.4, 0]}><cylinderGeometry args={[0.07, 0.1, 0.18, 16]} /><meshStandardMaterial color="#d1fae5" metalness={0.5} /></mesh>
-      <pointLight position={[0, 1.8, 0]} color={lab.color} intensity={0.6} distance={3} />
-    </group>)}
+    {labs.map((lab, index) => <LabWorkbench key={lab.title + "-workbench"} lab={lab} position={[lab.position[0] + (index % 2 ? -2.1 : 2.1), 0, lab.position[2] + 1.7]} near={workbenchId === lab.title} onInteract={() => onEnter(lab.experimentId ? { ...lab, href: `/experiments/${lab.experimentId}` } : lab)} />)}
     <Player position={playerPosition} moving={moving} facing={facing} />
     <mesh position={[0, 0.2, 6]}><cylinderGeometry args={[1.1, 1.1, 0.25, 32]} /><meshStandardMaterial color="#047857" emissive="#0891b2" emissiveIntensity={0.35} /></mesh>
     <Html position={[0, 2.7, 6]} center distanceFactor={12}><div className="rounded-xl bg-emerald-950/85 px-3 py-2 text-xs font-bold text-emerald-100">ابدأ رحلتك من هنا</div></Html>
@@ -164,8 +178,8 @@ export default function GameLabWorld() {
       </Canvas>
       {help && <div className="absolute right-4 top-4 max-w-[230px] rounded-2xl border border-white/15 bg-emerald-950/85 p-4 text-sm shadow-xl">
         <div className="font-black text-emerald-200">تحكّم في شخصيتك</div>
-        <p className="mt-2 leading-6 text-slate-200">استخدم W A S D أو الأسهم للحركة. اقترب من بوابة المعمل واضغط E أو Enter، أو اضغط زر الدخول.</p>
-        <p className="mt-2 text-xs text-slate-400">على الهاتف اضغط مطولًا على أزرار الاتجاهات للتحرك، ثم استخدم زر الدخول الذي يظهر بالقرب من المعمل.</p>
+        <p className="mt-2 leading-6 text-slate-200">استخدم W A S D أو الأسهم للحركة. اقترب من بوابة المعمل للدخول، أو من طاولة التجربة لبدء المحاكاة مباشرة. استخدم E أو Enter.</p>
+        <p className="mt-2 text-xs text-slate-400">على الهاتف اضغط مطولًا على أزرار الاتجاهات للتحرك، ثم اضغط زر التفاعل الذي يظهر بجوار طاولة التجربة.</p>
       </div>}
       <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1 md:hidden">
         <span />

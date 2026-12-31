@@ -500,3 +500,19 @@ for select to authenticated using (
       ) or exists(select 1 from public.courses c where c.id=s.course_id and (c.teacher_id=auth.uid() or public.is_admin())))
   )
 );
+
+
+create table if not exists public.manual_payment_methods (
+  id uuid primary key default gen_random_uuid(),
+  label text not null,
+  instructions text not null,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+alter table public.manual_payment_methods enable row level security;
+create policy "Students view active manual payment methods" on public.manual_payment_methods
+for select to anon, authenticated using (is_active or public.is_admin());
+create policy "Admins manage manual payment methods" on public.manual_payment_methods
+for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant select on public.manual_payment_methods to anon, authenticated;
+grant insert, update, delete on public.manual_payment_methods to authenticated;

@@ -1,66 +1,50 @@
-const subjects = [
-  { icon: "🧪", title: "الكيمياء", description: "الذرة والتفاعلات والروابط والاتزان", href: "/labs/chemistry", tone: "mint" },
-  { icon: "⚡", title: "الفيزياء", description: "الحركة والقوى والكهرباء والضوء", href: "/labs/physics", tone: "blue" },
-  { icon: "🧬", title: "الأحياء", description: "الخلية والوراثة وأجهزة الكائنات الحية", href: "/labs/biology", tone: "green" },
-  { icon: "🫀", title: "التشريح", description: "استكشاف أجهزة جسم الإنسان ونماذجها", href: "/labs/anatomy", tone: "rose" },
-  { icon: "🌍", title: "علوم الأرض والفضاء", description: "الكواكب والبيئة والظواهر الطبيعية", href: "/labs/general-science", tone: "violet" },
-  { icon: "📐", title: "الرياضيات والهندسة", description: "الأشكال والعلاقات والنماذج الهندسية", href: "/labs/models-3d", tone: "amber" },
+const areas = [
+  { icon: "⚗️", title: "الكيمياء", detail: "تفاعلات ومحاكاة وتجارب", href: "/labs/chemistry", color: "violet" },
+  { icon: "⚡", title: "الفيزياء", detail: "قوانين وحركة ودوائر", href: "/labs/physics", color: "blue" },
+  { icon: "🧬", title: "الأحياء", detail: "خلايا ووراثة وأجهزة", href: "/labs/biology", color: "green" },
+  { icon: "🫀", title: "التشريح", detail: "نماذج تفاعلية لجسم الإنسان", href: "/labs/anatomy", color: "rose" },
+  { icon: "🌌", title: "علوم الأرض والفضاء", detail: "الكون والطبيعة والبيئة", href: "/labs/general-science", color: "amber" },
+  { icon: "📐", title: "الرياضيات والهندسة", detail: "أشكال وعلاقات ونماذج 3D", href: "/labs/models-3d", color: "cyan" },
 ];
-
-const grades = [
-  "الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي",
-  "الأول الإعدادي","الثاني الإعدادي","الثالث الإعدادي",
-  "الأول الثانوي","الثاني الثانوي","الثالث الثانوي",
+const pathways = [
+  { icon: "🎓", title: "الكورسات", text: "تعلّم مع مدرسين متخصصين", href: "/courses", tag: "تعلم منظم" },
+  { icon: "🧪", title: "المعامل الافتراضية", text: "جرّب المفاهيم العلمية بنفسك", href: "/labs", tag: "تعلّم بالتجربة" },
+  { icon: "📝", title: "مركز الاختبارات", text: "تدرّب وتابع تطور مستواك", href: "/practice", tag: "قيّم تقدمك" },
+  { icon: "🤖", title: "المساعد الذكي", text: "اسأل واحصل على شرح مبسط", href: "/assistant", tag: "مساعدة فورية" },
 ];
-
-const features = [
-  ["🎓","تعلم مع مدرسك","صفحات مدرسين وكورسات منظمة حسب المادة والصف."],
-  ["🧫","معامل افتراضية","تجارب تفاعلية ونماذج ثلاثية الأبعاد قابلة للاستكشاف."],
-  ["📝","اختبر فهمك","اختبارات تفاعلية وتصحيح تلقائي وسجل لنتائجك."],
-  ["💬","اسأل وناقش","منتدى للأسئلة والإجابات داخل كل كورس."],
+const stages = ["ابتدائي", "إعدادي", "ثانوي"];
+const highlights = [
+  ["01", "افهم", "شرح واضح ومحتوى مرتب حسب المادة والمرحلة."],
+  ["02", "جرّب", "حوّل المفاهيم إلى تجارب ومحاكاة تفاعلية."],
+  ["03", "تقدّم", "اختبارات وسجل أداء يساعدك تعرف مستواك."],
 ];
-
 export default function HomePage() {
-  return <main className="platform-home" dir="rtl">
-    <header className="platform-header">
-      <div className="container header-inner">
-        <a href="/" className="brand"><span className="brand-mark">V</span><span><b>Virtual Labs</b><small>منصة التعلم الذكي</small></span></a>
-        <nav className="main-nav"><a className="active" href="/">الرئيسية</a><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/teachers">المدرسون</a><a href="/assistant">المساعد الذكي</a><a href="/practice">الاختبارات</a><a href="/labs/models-3d">نماذج 3D</a></nav>
-        <div className="header-actions"><a className="login-link" href="/login">تسجيل الدخول</a><a className="join-button" href="/signup">ابدأ مجانًا</a></div>
+  return <main className="nova-home" dir="rtl">
+    <header className="nova-header"><div className="nova-wrap nova-nav">
+      <a className="nova-brand" href="/"><span className="nova-logo">V<span>✦</span></span><span><b>VIRTUAL LABS</b><small>منصة التعلم الذكي</small></span></a>
+      <nav className="nova-links"><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/practice">الاختبارات</a><a href="/assistant">المساعد الذكي</a></nav>
+      <div className="nova-actions"><a className="nova-signin" href="/login">تسجيل الدخول</a><a className="nova-cta" href="/login">ابدأ رحلتك <span>↗</span></a></div>
+    </div></header>
+    <section className="nova-hero"><div className="nova-wrap nova-hero-grid">
+      <div className="nova-hero-copy"><div className="nova-pill"><i/> مساحة واحدة لكل تجربة تعلم</div>
+        <h1>التعليم مش مجرد<br/><em>معلومة بتسمعها.</em></h1>
+        <p>افهم الفكرة، جرّبها في المعمل، اختبر نفسك، وخلّي كل خطوة تقرّبك من هدفك. رحلة تعليمية متكاملة تبدأ من هنا.</p>
+        <div className="nova-hero-buttons"><a className="nova-cta nova-cta-xl" href="/labs">اكتشف المعامل <span>↗</span></a><a className="nova-ghost" href="/courses">استكشف الكورسات</a></div>
+        <div className="nova-proof"><span><b>01</b> تعلّم تفاعلي</span><span><b>02</b> أدوات ذكية</span><span><b>03</b> متابعة مستمرة</span></div>
       </div>
-    </header>
-
-    <section className="hero-section">
-      <div className="container hero-layout">
-        <div className="hero-copy">
-          <span className="eyebrow"><i/> منصة تعليمية متكاملة من الابتدائي إلى الثانوي</span>
-          <h1>اتعلم بطريقتك،<br/><em>واكتشف العالم بنفسك.</em></h1>
-          <p>كورسات مع مدرسين، اختبارات وواجبات، ومعامل افتراضية تخليك تشوف المعلومة وتجرّبها بدل ما تكتفي بحفظها.</p>
-          <div className="hero-actions"><a className="join-button large" href="/signup">أنشئ حسابك الآن <span>←</span></a><a className="outline-button" href="/labs">استكشف المعامل</a></div>
-          <div className="hero-points"><span>✓ مسارات حسب صفك</span><span>✓ تعلم تفاعلي</span><span>✓ تابع تقدمك</span></div>
-        </div>
-        <div className="hero-art" aria-label="تصميم تعليمي تفاعلي">
-          <div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/>
-          <div className="art-main-card"><div className="art-topline"><span>مختبر المعرفة</span><span className="live-dot">● متاح الآن</span></div><div className="art-atom">⚛</div><b>من الفكرة إلى التجربة</b><small>استكشف • جرّب • افهم</small></div>
-          <div className="float-card float-top"><span>🧬</span><b>نماذج تفاعلية</b></div>
-          <div className="float-card float-bottom"><span>📈</span><b>تقدمك الدراسي</b></div>
-        </div>
+      <div className="nova-visual"><div className="nova-visual-glow"/><div className="nova-orbit nova-orbit-a"/><div className="nova-orbit nova-orbit-b"/>
+        <div className="nova-panel"><div className="nova-panel-head"><span>VIRTUAL LAB / 001</span><i>● LIVE EXPERIENCE</i></div><div className="nova-molecule"><span>✦</span><b>V</b></div><div className="nova-panel-title">من السؤال إلى الاكتشاف</div><div className="nova-panel-sub">LEARN · EXPLORE · CREATE</div><div className="nova-panel-foot"><span>تجربة تعليمية تفاعلية</span><span>↗</span></div></div>
+        <div className="nova-float nova-float-top"><b>⚛</b><span>محاكاة علمية<small>تعلّم بالتجربة</small></span></div><div className="nova-float nova-float-bottom"><b>⌁</b><span>تقدمك الدراسي<small>خطوة بخطوة</small></span></div>
       </div>
-    </section>
-
-    <section className="trust-strip"><div className="container trust-inner"><span>مساحة واحدة لكل رحلتك التعليمية</span><b>ابتدائي</b><b>إعدادي</b><b>ثانوي</b><b>تعلم تفاعلي</b></div></section>
-
-    <section className="home-section" id="subjects"><div className="container">
-      <div className="section-heading"><div><span className="section-kicker">اكتشف وتعلّم</span><h2>اختار المادة وادخل المعمل</h2><p>المعامل تجمع التجارب والمحاكاة حسب المادة والصف الدراسي.</p></div><a className="text-link" href="/labs">كل المعامل ←</a></div>
-      <div className="subject-grid">{subjects.map((item)=><a href={item.href} className="subject-card" key={item.title}><span className={"subject-icon "+item.tone}>{item.icon}</span><span className="subject-content"><b>{item.title}</b><small>{item.description}</small></span><span className="subject-arrow">←</span></a>)}</div>
+    </div><div className="nova-wrap nova-stagebar"><span>مسارات تعليمية تناسبك</span><div>{stages.map((s)=><a href="/labs" key={s}>{s}<span>↗</span></a>)}</div></div></section>
+    <section className="nova-section"><div className="nova-wrap"><div className="nova-section-head"><div><span className="nova-eyebrow">EXPLORE THE LABS</span><h2>كل مادة… عالم تقدر تستكشفه</h2><p>ادخل إلى مساحة المادة واكتشف التجارب والمحاكاة المرتبطة بها.</p></div><a className="nova-text-link" href="/labs">عرض كل المعامل ↗</a></div>
+      <div className="nova-subjects">{areas.map((a,i)=><a className="nova-subject" href={a.href} key={a.title}><span className={"nova-subject-icon "+a.color}>{a.icon}</span><span className="nova-subject-copy"><small>LAB / 0{i+1}</small><b>{a.title}</b><em>{a.detail}</em></span><span className="nova-subject-arrow">↗</span></a>)}</div>
     </div></section>
-
-    <section className="grade-section"><div className="container grade-layout"><div><span className="section-kicker">محتوى مناسب لمرحلتك</span><h2>ابدأ من صفك الدراسي</h2><p>اختر صفك للوصول إلى المحتوى التعليمي والتجارب المناسبة لمرحلتك.</p></div><div className="grade-pills">{grades.map((grade,i)=><a href={"/labs?grade="+(i+4)} key={grade}>{grade}</a>)}</div></div></section>
-
-    <section className="home-section"><div className="container"><div className="section-heading"><div><span className="section-kicker">كل أدواتك في مكان واحد</span><h2>مش مجرد فيديوهات ودروس</h2><p>من أول شرح الدرس لحد حل الاختبار ومناقشة المدرس.</p></div></div><div className="feature-grid">{features.map(([icon,title,desc])=><article className="feature-card" key={title}><span>{icon}</span><h3>{title}</h3><p>{desc}</p></article>)}</div></div></section>
-
-    <section className="teacher-cta"><div className="container teacher-cta-inner"><div><span className="section-kicker light">للمعلمين وصناع المحتوى التعليمي</span><h2>أنشئ مساحتك التعليمية</h2><p>قدّم طلب حساب مدرس، أنشئ كورساتك، واربط الفيديوهات بالاختبارات والواجبات.</p></div><a className="white-button" href="/signup?type=teacher">إنشاء حساب مدرس ←</a></div></section>
-
-    <footer className="platform-footer"><div className="container footer-inner"><a href="/" className="brand footer-brand"><span className="brand-mark">V</span><span><b>Virtual Labs</b><small>منصة التعلم الذكي</small></span></a><p>تعلّم، جرّب، واكتشف.</p><div><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/login">دخول</a></div><small>© {new Date().getFullYear()} Virtual Labs</small></div></footer>
+    <section className="nova-path-section"><div className="nova-wrap"><div className="nova-section-head"><div><span className="nova-eyebrow">YOUR LEARNING SPACE</span><h2>أدوات رحلتك التعليمية</h2><p>ابدأ من المكان المناسب لاحتياجك، وكل الأدوات متصلة في تجربة واحدة.</p></div></div>
+      <div className="nova-pathways">{pathways.map((p,i)=><a className="nova-path" href={p.href} key={p.title}><div className="nova-path-top"><span>{p.icon}</span><small>{p.tag}</small></div><h3>{p.title}</h3><p>{p.text}</p><b>استكشف القسم <span>↗</span></b><i>0{i+1}</i></a>)}</div>
+    </div></section>
+    <section className="nova-method"><div className="nova-wrap nova-method-grid"><div><span className="nova-eyebrow">A BETTER WAY TO LEARN</span><h2>مشاهدة، تجربة،<br/><em>ثم إتقان.</em></h2><p>التعلم الحقيقي بيبدأ لما تربط المعلومة بالتطبيق. المنصة بتجمع الشرح والتجربة والتقييم في مسار واحد.</p><a className="nova-cta" href="/practice">ابدأ التدريب <span>↗</span></a></div><div className="nova-steps">{highlights.map(([n,t,d])=><article key={n}><b>{n}</b><div><h3>{t}</h3><p>{d}</p></div><span>↗</span></article>)}</div></div></section>
+    <section className="nova-teacher"><div className="nova-wrap nova-teacher-inner"><div><span className="nova-eyebrow">FOR EDUCATORS</span><h2>للمدرسين… اصنع تجربة تعليمية مختلفة.</h2><p>قدّم طلبك كمدرس، وأنشئ كورساتك واربط الدروس بالواجبات والاختبارات.</p></div><a href="/login" className="nova-cta">مساحة المدرسين <span>↗</span></a></div></section>
+    <footer className="nova-footer"><div className="nova-wrap nova-footer-inner"><a className="nova-brand" href="/"><span className="nova-logo">V<span>✦</span></span><span><b>VIRTUAL LABS</b><small>منصة التعلم الذكي</small></span></a><p>افهم. جرّب. اكتشف.</p><div><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/login">تسجيل الدخول</a></div><small>© {new Date().getFullYear()} Virtual Labs</small></div></footer>
   </main>;
 }

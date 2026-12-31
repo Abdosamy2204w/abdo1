@@ -82,6 +82,107 @@ function LabWorkbench({ lab, position, near, onInteract }: { lab: Lab; position:
   </group>;
 }
 
+
+function LabRoomDetails() {
+  const benchXs = [-8.5, -3.2, 3.2, 8.5];
+  return <>
+    {/* Architectural shell: tiled floor, wall panels, windows and ceiling lights */}
+    <mesh position={[0, 0.02, -1.5]} receiveShadow>
+      <boxGeometry args={[25.5, 0.12, 21]} />
+      <meshStandardMaterial color="#b8c9c1" roughness={0.82} />
+    </mesh>
+    {Array.from({ length: 12 }, (_, i) => (
+      <mesh key={"floor-line-" + i} position={[-11.4 + i * 2.08, 0.09, -1.5]} receiveShadow>
+        <boxGeometry args={[0.025, 0.012, 20.4]} />
+        <meshStandardMaterial color="#91a79b" roughness={1} />
+      </mesh>
+    ))}
+    {Array.from({ length: 10 }, (_, i) => (
+      <mesh key={"floor-cross-" + i} position={[0, 0.09, -10.5 + i * 2.0]} receiveShadow>
+        <boxGeometry args={[24.8, 0.012, 0.025]} />
+        <meshStandardMaterial color="#91a79b" roughness={1} />
+      </mesh>
+    ))}
+    <mesh position={[0, 2.25, -12.15]} castShadow>
+      <boxGeometry args={[25.8, 4.5, 0.28]} />
+      <meshStandardMaterial color="#dce8e1" roughness={0.9} />
+    </mesh>
+    <mesh position={[-12.85, 2.25, -1.5]} castShadow>
+      <boxGeometry args={[0.28, 4.5, 21.5]} />
+      <meshStandardMaterial color="#dce8e1" roughness={0.9} />
+    </mesh>
+    <mesh position={[12.85, 2.25, -1.5]} castShadow>
+      <boxGeometry args={[0.28, 4.5, 21.5]} />
+      <meshStandardMaterial color="#dce8e1" roughness={0.9} />
+    </mesh>
+    {[-8, -2.7, 2.7, 8].map((x) => (
+      <group key={"window-" + x} position={[x, 2.65, -11.96]}>
+        <mesh castShadow><boxGeometry args={[3.35, 1.75, 0.12]} /><meshStandardMaterial color="#647d70" metalness={0.65} roughness={0.3} /></mesh>
+        <mesh position={[0, 0, 0.08]}><boxGeometry args={[3.12, 1.52, 0.035]} /><meshStandardMaterial color="#b7e0e9" emissive="#7fc9d8" emissiveIntensity={0.18} roughness={0.18} metalness={0.08} /></mesh>
+        <mesh position={[0, 0, 0.12]}><boxGeometry args={[0.055, 1.55, 0.04]} /><meshStandardMaterial color="#526c60" metalness={0.5} /></mesh>
+        <mesh position={[0, 0, 0.12]}><boxGeometry args={[3.15, 0.055, 0.04]} /><meshStandardMaterial color="#526c60" metalness={0.5} /></mesh>
+      </group>
+    ))}
+    <mesh position={[0, 4.55, -1.5]}><boxGeometry args={[25.8, 0.22, 21.5]} /><meshStandardMaterial color="#edf3ef" roughness={0.95} /></mesh>
+    {[-8, -3, 3, 8].map((x) => (
+      <group key={"ceiling-light-" + x} position={[x, 4.36, -3]}>
+        <mesh><boxGeometry args={[2.4, 0.08, 0.62]} /><meshStandardMaterial color="#f8fff9" emissive="#d8ffe3" emissiveIntensity={0.75} /></mesh>
+        <pointLight position={[0, -0.25, 0]} color="#e5fff0" intensity={0.85} distance={9} />
+      </group>
+    ))}
+    {/* Long laboratory benches with storage and recognizable instruments */}
+    {benchXs.map((x, i) => (
+      <group key={"bench-row-" + i} position={[x, 0, -1.8 + (i % 2) * 3.2]}>
+        <mesh position={[0, 0.95, 0]} castShadow receiveShadow><boxGeometry args={[3.25, 0.16, 1.25]} /><meshStandardMaterial color="#d6e1da" roughness={0.42} metalness={0.12} /></mesh>
+        <mesh position={[0, 0.84, 0]}><boxGeometry args={[3.1, 0.08, 1.12]} /><meshStandardMaterial color="#476657" roughness={0.65} /></mesh>
+        {[-1.28, 1.28].map((leg) => (
+          <group key={"cab-" + leg} position={[leg, 0.42, 0]}>
+            <mesh castShadow><boxGeometry args={[0.58, 0.78, 1.05]} /><meshStandardMaterial color="#e7eee9" roughness={0.65} /></mesh>
+            {[-0.2, 0.2].map((y) => <mesh key={y} position={[0, y, 0.535]}><boxGeometry args={[0.43, 0.025, 0.025]} /><meshStandardMaterial color="#8da498" metalness={0.65} /></mesh>)}
+          </group>
+        ))}
+        {/* Microscope */}
+        <group position={[-0.78, 1.05, -0.12]}>
+          <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.13, 0.18, 0.08, 20]} /><meshStandardMaterial color="#263b34" metalness={0.6} roughness={0.35} /></mesh>
+          <mesh position={[0, 0.48, 0]}><boxGeometry args={[0.11, 0.48, 0.12]} /><meshStandardMaterial color="#d7e4dc" metalness={0.65} roughness={0.3} /></mesh>
+          <mesh position={[0.08, 0.72, 0]} rotation={[0, 0, -0.42]}><cylinderGeometry args={[0.055, 0.07, 0.42, 16]} /><meshStandardMaterial color="#435d50" metalness={0.7} /></mesh>
+          <mesh position={[0.18, 0.91, 0]} rotation={[0, 0, -0.42]}><cylinderGeometry args={[0.07, 0.07, 0.16, 16]} /><meshStandardMaterial color="#182c24" metalness={0.35} /></mesh>
+          <mesh position={[0.06, 0.34, 0.1]}><boxGeometry args={[0.4, 0.045, 0.25]} /><meshStandardMaterial color="#344c40" metalness={0.5} /></mesh>
+        </group>
+        {/* Flask rack and sample bottles */}
+        {[-0.15, 0.2, 0.55].map((z, j) => (
+          <group key={"sample-" + j} position={[0.25 + j * 0.16, 1.05, z]}>
+            <mesh position={[0, 0.19, 0]}><cylinderGeometry args={[0.105, 0.15, 0.34, 18]} /><meshStandardMaterial color={j === 1 ? "#a8d9bd" : "#d8eee1"} transparent opacity={0.78} roughness={0.15} /></mesh>
+            <mesh position={[0, 0.42, 0]}><cylinderGeometry args={[0.045, 0.055, 0.16, 14]} /><meshStandardMaterial color="#d9e7df" roughness={0.25} /></mesh>
+            <mesh position={[0, 0.51, 0]}><cylinderGeometry args={[0.06, 0.06, 0.055, 14]} /><meshStandardMaterial color="#476657" /></mesh>
+          </group>
+        ))}
+        {/* Digital instrument screen */}
+        <group position={[1.05, 1.05, -0.25]}>
+          <mesh position={[0, 0.28, 0]} rotation={[-0.12, 0, 0]}><boxGeometry args={[0.62, 0.45, 0.08]} /><meshStandardMaterial color="#233b31" metalness={0.45} /></mesh>
+          <mesh position={[0, 0.28, 0.047]} rotation={[-0.12, 0, 0]}><boxGeometry args={[0.52, 0.34, 0.015]} /><meshStandardMaterial color="#6fc6a0" emissive="#1c8c61" emissiveIntensity={0.55} /></mesh>
+          <mesh position={[0, 0.035, 0]}><boxGeometry args={[0.12, 0.08, 0.12]} /><meshStandardMaterial color="#718b7c" metalness={0.55} /></mesh>
+        </group>
+      </group>
+    ))}
+    {/* Wall-mounted storage and safety equipment */}
+    {[-10.5, -5.2, 5.2, 10.5].map((x) => (
+      <group key={"wall-cabinet-" + x} position={[x, 1.55, -11.78]}>
+        <mesh castShadow><boxGeometry args={[1.5, 1.35, 0.34]} /><meshStandardMaterial color="#b9cbc0" roughness={0.55} /></mesh>
+        <mesh position={[0, 0, 0.19]}><boxGeometry args={[1.36, 1.2, 0.035]} /><meshStandardMaterial color="#e9f1ec" metalness={0.15} /></mesh>
+        <mesh position={[0.62, 0, 0.23]}><sphereGeometry args={[0.045, 12, 12]} /><meshStandardMaterial color="#557866" metalness={0.65} /></mesh>
+      </group>
+    ))}
+    <group position={[-11.8, 0, 5.5]}>
+      <mesh position={[0, 1.1, 0]}><boxGeometry args={[0.28, 2.2, 0.28]} /><meshStandardMaterial color="#e0e9e3" /></mesh>
+      <mesh position={[0.18, 2.18, 0]}><boxGeometry args={[0.65, 0.12, 0.65]} /><meshStandardMaterial color="#d4e4da" /></mesh>
+      <mesh position={[0.18, 1.85, 0]}><boxGeometry args={[0.58, 0.06, 0.58]} /><meshStandardMaterial color="#d4e4da" /></mesh>
+      <mesh position={[0.18, 1.52, 0]}><boxGeometry args={[0.58, 0.06, 0.58]} /><meshStandardMaterial color="#d4e4da" /></mesh>
+      <mesh position={[0.18, 1.18, 0]}><boxGeometry args={[0.58, 0.06, 0.58]} /><meshStandardMaterial color="#d4e4da" /></mesh>
+    </group>
+  </>;
+}
+
 function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby: (lab: Lab | null) => void }) {
   const playerPosition = useRef(new THREE.Vector3(0, 0, 5));
   const moving = useRef(false);
@@ -176,8 +277,8 @@ export default function GameLabWorld() {
       <div><div className="text-xs font-black text-emerald-300">EDULAB · GAME MODE</div><h1 className="mt-1 text-xl font-black md:text-2xl">عالم المعامل الافتراضية</h1></div>
       <div className="flex items-center gap-2"><button onClick={() => setHelp(v => !v)} className="rounded-xl border border-white/15 px-3 py-2 text-sm">طريقة اللعب</button><a href="/labs" className="rounded-xl bg-white/10 px-3 py-2 text-sm">قائمة المعامل</a></div>
     </header>
-    <section className="relative h-[min(72vh,720px)] min-h-[430px] overflow-hidden bg-gradient-to-b from-emerald-900 to-green-950">
-      <Canvas shadows camera={{ position: [0, 7.5, 15], fov: 48 }} dpr={[1, 1.5]}>
+    <section className="relative h-[min(78vh,860px)] min-h-[520px] overflow-hidden bg-gradient-to-b from-emerald-900 to-green-950">
+      <Canvas shadows camera={{ position: [0, 8.2, 15.5], fov: 43 }} dpr={[1, 1.5]}>
         <World onEnter={enter} setNearby={setNearby} />
       </Canvas>
       {help && <div className="absolute right-4 top-4 max-w-[230px] rounded-2xl border border-white/15 bg-emerald-950/85 p-4 text-sm shadow-xl">

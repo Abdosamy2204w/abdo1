@@ -24,6 +24,7 @@ export default function TeacherDashboardPage() {
   const [courseForm, setCourseForm] = useState({ title: "", description: "", subject: "", grade_level: "grade_4_primary" });
   const [sectionTitle, setSectionTitle] = useState("");
   const [lessonForm, setLessonForm] = useState({ section_id: "", title: "", description: "", video_url: "", unlock_quiz_id: "" });
+  const [videoFile, setVideoFile] = useState<File | null>(null);
   const [quizTitle, setQuizTitle] = useState("");
   const [passMark, setPassMark] = useState("70");
   const [questionForm, setQuestionForm] = useState({ quiz_id: "", prompt: "", options: ["", "", "", ""], correct: "0" });
@@ -83,8 +84,29 @@ export default function TeacherDashboardPage() {
     setSectionTitle("");
   }
   async function createLesson(event: FormEvent) {
-    await runAction(event, async () => !supabase ? { error: { message: "إعداد Supabase غير مكتمل." } } : await supabase.from("lessons").insert({ ...lessonForm, unlock_quiz_id: lessonForm.unlock_quiz_id || null, section_id: lessonForm.section_id }));
+    await runAction(event, async () => {
+      if (!supabase) return { error: { message: "إعداد Supabase غير مكتمل." } };
+      if (!lessonForm.video_url.trim() && !videoFile) return { error: { message: "أضف رابط فيديو أو ارفع ملف فيديو." } };
+      const inserted = await supabase.from("lessons").insert({
+        section_id: lessonForm.section_id,
+        title: lessonForm.title,
+        description: lessonForm.description,
+        video_url: videoFile ? null : lessonForm.video_url.trim(),
+        unlock_quiz_id: lessonForm.unlock_quiz_id || null,
+      }).select("id").single();
+      if (inserted.error || !inserted.data) return { error: inserted.error };
+      if (!videoFile) return { error: null };
+      const safeName = videoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const objectPath = `${selectedCourse}/${inserted.data.id}/${Date.now()}-${safeName}`;
+      const upload = await supabase.storage.from("course-videos").upload(objectPath, videoFile, { contentType: videoFile.type, upsert: false });
+      if (upload.error) {
+        await supabase.from("lessons").delete().eq("id", inserted.data.id);
+        return { error: upload.error };
+      }
+      return await supabase.from("lessons").update({ video_url: `storage://course-videos/${objectPath}` }).eq("id", inserted.data.id);
+    });
     setLessonForm({ section_id: "", title: "", description: "", video_url: "", unlock_quiz_id: "" });
+    setVideoFile(null);
   }
   async function createQuiz(event: FormEvent) {
     await runAction(event, async () => !supabase ? { error: { message: "إعداد Supabase غير مكتمل." } } : await supabase.from("quizzes").insert({ course_id: selectedCourse, title: quizTitle, pass_mark: Number(passMark) }));
@@ -139,7 +161,7 @@ export default function TeacherDashboardPage() {
       {selectedCourse && <><div className="rounded-2xl bg-teal-50 p-4 text-teal-950"><b>الكورس المحدد:</b> {courses.find(c=>c.id===selectedCourse)?.title ?? "تحميل..."}</div><div className="grid gap-7 lg:grid-cols-2">
         <Panel title="إضافة وحدة"><form onSubmit={createSection} className="space-y-3"><Field label="اسم الوحدة"><input required className="input" value={sectionTitle} onChange={e=>setSectionTitle(e.target.value)}/></Field><button className="primary-button w-full">إضافة الوحدة</button></form><div className="mt-4 space-y-2">{sections.map(s=><div key={s.id} className="rounded-xl bg-slate-50 p-3 font-bold">{s.title}</div>)}</div></Panel>
         <Panel title="إضافة اختبار"><form onSubmit={createQuiz} className="space-y-3"><Field label="اسم الاختبار"><input required className="input" value={quizTitle} onChange={e=>setQuizTitle(e.target.value)}/></Field><Field label="درجة النجاح (%)"><input type="number" min="1" max="100" required className="input" value={passMark} onChange={e=>setPassMark(e.target.value)}/></Field><button className="primary-button w-full">إنشاء الاختبار</button></form><div className="mt-4 space-y-2">{quizzes.map(q=><div key={q.id} className="rounded-xl bg-slate-50 p-3"><b>{q.title}</b><span className="mr-2 text-xs text-slate-500">درجة النجاح {q.pass_mark}%</span><Link href={`/courses/${selectedCourse}/quizzes/${q.id}`} className="mr-3 text-sm font-bold text-teal-700">عرض</Link></div>)}</div></Panel>
-        <Panel title="إضافة درس وفيديو"><form onSubmit={createLesson} className="space-y-3"><Field label="الوحدة"><select required className="input" value={lessonForm.section_id} onChange={e=>setLessonForm({...lessonForm,section_id:e.target.value})}><option value="">اختر وحدة</option>{sections.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></Field><Field label="اسم الدرس"><input required className="input" value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></Field><Field label="رابط الفيديو"><input type="url" required className="input" dir="ltr" value={lessonForm.video_url} onChange={e=>setLessonForm({...lessonForm,video_url:e.target.value})} placeholder="https://..."/></Field><Field label="وصف الدرس"><textarea className="input" value={lessonForm.description} onChange={e=>setLessonForm({...lessonForm,description:e.target.value})}/></Field><Field label="اختبار مطلوب قبل فتح الفيديو (اختياري)"><select className="input" value={lessonForm.unlock_quiz_id} onChange={e=>setLessonForm({...lessonForm,unlock_quiz_id:e.target.value})}><option value="">بدون اختبار مسبق</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><button className="primary-button w-full">إضافة الدرس</button></form></Panel>
+        <Panel title="إضافة درس وفيديو"><form onSubmit={createLesson} className="space-y-3"><Field label="الوحدة"><select required className="input" value={lessonForm.section_id} onChange={e=>setLessonForm({...lessonForm,section_id:e.target.value})}><option value="">اختر وحدة</option>{sections.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></Field><Field label="اسم الدرس"><input required className="input" value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></Field><Field label="رابط فيديو خارجي (اختياري)"><input type="url" className="input" dir="ltr" value={lessonForm.video_url} onChange={e=>setLessonForm({...lessonForm,video_url:e.target.value})} placeholder="https://..."/></Field><Field label="أو ارفع فيديو خاصًا للمنصة (MP4 / WebM)"><input type="file" accept="video/mp4,video/webm,video/quicktime" className="input" onChange={e=>setVideoFile(e.target.files?.[0] ?? null)}/><span className="mt-1 block text-xs text-slate-500">الحد الأقصى 500 ميجابايت. الفيديوهات المرفوعة تحفظ في مساحة خاصة وتخضع لقفل الاختبار.</span></Field><Field label="وصف الدرس"><textarea className="input" value={lessonForm.description} onChange={e=>setLessonForm({...lessonForm,description:e.target.value})}/></Field><Field label="اختبار مطلوب قبل فتح الفيديو (اختياري)"><select className="input" value={lessonForm.unlock_quiz_id} onChange={e=>setLessonForm({...lessonForm,unlock_quiz_id:e.target.value})}><option value="">بدون اختبار مسبق</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><button className="primary-button w-full">إضافة الدرس</button></form></Panel>
         <Panel title="إضافة سؤال للاختبار"><form onSubmit={addQuestion} className="space-y-3"><Field label="الاختبار"><select required className="input" value={questionForm.quiz_id} onChange={e=>setQuestionForm({...questionForm,quiz_id:e.target.value})}><option value="">اختر اختبارًا</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><Field label="نص السؤال"><textarea required className="input min-h-20" value={questionForm.prompt} onChange={e=>setQuestionForm({...questionForm,prompt:e.target.value})}/></Field>{questionForm.options.map((value,index)=><Field key={index} label={`الاختيار ${index+1}`}><input className="input" value={value} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((v,i)=>i===index?e.target.value:v)})}/></Field>)}<Field label="رقم الإجابة الصحيحة"><select className="input" value={questionForm.correct} onChange={e=>setQuestionForm({...questionForm,correct:e.target.value})}>{questionForm.options.map((_,i)=><option key={i} value={i}>الاختيار {i+1}</option>)}</select></Field><button className="primary-button w-full">حفظ السؤال والإجابة</button></form></Panel>
       </div></>}
       <div className="flex flex-wrap gap-3"><Link href="/teacher/assignments" className="primary-button inline-flex">إدارة الواجبات وتصحيح تسليمات الطلاب ←</Link><Link href="/teacher/curriculum" className="secondary-button">توثيق تجارب المناهج</Link></div>

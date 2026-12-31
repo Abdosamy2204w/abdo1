@@ -15,6 +15,11 @@ create table if not exists public.teacher_applications (
 );
 
 alter table public.teacher_applications enable row level security;
+
+-- Administrators need to provision a teacher profile when approving an application.
+drop policy if exists "Admins manage teacher profiles" on public.teacher_profiles;
+create policy "Admins manage teacher profiles" on public.teacher_profiles
+for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "Applicants view own teacher application" on public.teacher_applications;
 create policy "Applicants view own teacher application" on public.teacher_applications
 for select to authenticated using (user_id = auth.uid() or public.is_admin());

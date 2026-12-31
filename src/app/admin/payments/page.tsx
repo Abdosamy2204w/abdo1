@@ -23,7 +23,7 @@ export default function AdminPaymentsPage() {
     const {data:{user}}=await supabase.auth.getUser();
     if(!user){router.replace("/login");return;}
     const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();
-    if(profile?.role!=="admin"){setError("هذه الصفحة مخصصة للإدارة فقط.");return;}
+    if(profile?.role!=="admin" && profile?.role!=="owner"){setError("هذه الصفحة مخصصة للإدارة فقط.");return;}
     const [r,m]=await Promise.all([
       supabase.from("manual_payment_requests").select("id,student_id,target_type,target_id,amount,receipt_path,note,status,created_at").order("created_at",{ascending:false}),
       supabase.from("manual_payment_methods").select("id,label,instructions,is_active").order("created_at",{ascending:false})

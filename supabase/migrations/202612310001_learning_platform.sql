@@ -212,7 +212,7 @@ begin
     )::integer
   into v_total, v_correct
   from public.quiz_questions question
-  join public.quiz_answer_keys k on k.question_id = question.id
+  left join public.quiz_answer_keys k on k.question_id = question.id
   where question.quiz_id = p_quiz_id;
 
   if v_total = 0 then

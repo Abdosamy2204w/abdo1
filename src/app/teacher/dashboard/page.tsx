@@ -9,6 +9,7 @@ import { getSupabaseBrowserClient, GRADE_OPTIONS, gradeLabel } from "@/lib/supab
 type Course = { id: string; title: string; subject: string; grade_level: string; is_published: boolean; price: number; cover_url: string | null };
 type Section = { id: string; course_id: string; title: string; position: number };
 type Quiz = { id: string; course_id: string; title: string; pass_mark: number };
+type BankQuestion = { id: string; quiz_id: string; prompt: string; quizzes?: { title: string } | null };
 
 export default function TeacherDashboardPage() {
   const supabase = getSupabaseBrowserClient();
@@ -17,6 +18,7 @@ export default function TeacherDashboardPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [questionBank, setQuestionBank] = useState<BankQuestion[]>([]);
   const [selectedCourse, setSelectedCourse] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -54,13 +56,15 @@ export default function TeacherDashboardPage() {
   }
 
   async function loadCourseItems(courseId: string) {
-    if (!supabase || !courseId) { setSections([]); setQuizzes([]); return; }
-    const [sectionResult, quizResult] = await Promise.all([
+    if (!supabase || !courseId) { setSections([]); setQuizzes([]); setQuestionBank([]); return; }
+    const [sectionResult, quizResult, questionResult] = await Promise.all([
       supabase.from("course_sections").select("id,course_id,title,position").eq("course_id", courseId).order("position"),
       supabase.from("quizzes").select("id,course_id,title,pass_mark").eq("course_id", courseId).order("created_at", { ascending: false }),
+      supabase.from("quiz_questions").select("id,quiz_id,prompt,quizzes!inner(title,course_id)").eq("quizzes.course_id", courseId).order("position"),
     ]);
     setSections(sectionResult.data ?? []);
     setQuizzes(quizResult.data ?? []);
+    setQuestionBank((questionResult.data ?? []) as unknown as BankQuestion[]);
   }
 
   useEffect(() => { void load(); }, []);
@@ -142,6 +146,15 @@ export default function TeacherDashboardPage() {
     });
     setQuestionForm({ quiz_id: "", prompt: "", options: ["", "", "", ""], correct: "0" });
   }
+  async function deleteBankQuestion(question: BankQuestion) {
+    if (!supabase || !window.confirm("هل تريد حذف السؤال واختياراته وإجابته الصحيحة؟")) return;
+    setError(""); setMessage(""); setBusy(true);
+    const { error: deleteError } = await supabase.from("quiz_questions").delete().eq("id", question.id);
+    if (deleteError) setError(deleteError.message);
+    else { setMessage("تم حذف السؤال من بنك الأسئلة."); await loadCourseItems(selectedCourse); }
+    setBusy(false);
+  }
+
   async function saveTeacherProfile(event: FormEvent) {
     await runAction(event, async () => {
       if (!supabase) return { error: { message: "إعداد Supabase غير مكتمل." } };

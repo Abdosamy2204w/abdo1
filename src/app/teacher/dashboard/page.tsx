@@ -88,7 +88,7 @@ export default function TeacherDashboardPage() {
     if (sectionIds.length) {
       const { data: lessons } = await supabase.from("lessons").select("id,section_id,title,video_url").in("section_id", sectionIds).order("position");
       setCourseLessons((lessons ?? []) as CourseLesson[]);
-      setSelectedExperimentLesson((current) => current || lessons?.[0]?.id || "");
+      setSelectedExperimentLesson(lessons?.[0]?.id || "");
     } else {
       setCourseLessons([]);
       setSelectedExperimentLesson("");

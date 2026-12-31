@@ -463,3 +463,4 @@ grant insert, update, delete on public.teacher_profiles, public.courses,
   public.quiz_options, public.quiz_answer_keys to authenticated;
 grant insert, update on public.discussion_questions to authenticated;
 grant insert on public.discussion_replies to authenticated;
+grant insert, update, delete on public.curriculum_experiments to authenticated;

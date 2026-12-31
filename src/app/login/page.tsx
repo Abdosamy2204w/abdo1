@@ -45,7 +45,7 @@ export default function StudentLoginPage(){
           {error&&<p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-7 text-rose-800">{error}</p>}
           <button disabled={busy} className="w-full rounded-xl bg-gradient-to-l from-teal-600 to-cyan-600 px-5 py-4 font-black text-white shadow-lg shadow-teal-600/20 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">{busy?"جارٍ تسجيل الدخول...":"دخول إلى المنصة ←"}</button>
         </form>
-        <p className="mt-7 text-center text-xs leading-6 text-slate-400">إذا لم يكن لديك حساب طالب، تواصل مع إدارة المنصة لإنشاء حسابك.</p>
+        <p className="mt-7 text-center text-sm leading-7 text-slate-500">ليس لديك حساب؟ <a href="/signup" className="font-black text-teal-700 hover:underline">أنشئ حساب طالب مجانًا</a></p>
       </div>
     </section>
   </main>;

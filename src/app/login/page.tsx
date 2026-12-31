@@ -22,7 +22,7 @@ export default function StudentLoginPage(){
       const supabase=createClient(supabaseUrl,supabaseKey);
       const {error:authError}=await supabase.auth.signInWithPassword({email:email.trim(),password});
       if(authError)throw authError;
-      router.push("/labs");router.refresh();
+      router.push("/student/dashboard");router.refresh();
     }catch(err){setError(err instanceof Error?err.message:"تعذر تسجيل الدخول، حاول مرة أخرى.");}
     finally{setBusy(false);}
   }

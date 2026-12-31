@@ -1,0 +1,84 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { getSupabaseBrowserClient, gradeLabel } from "@/lib/supabaseClient";
+
+type Quiz = { id: string; title: string; description: string; pass_mark: number; course_id: string; courses?: { title: string; subject: string; grade_level: string } | null };
+type Question = { id: string; prompt: string; position: number; quiz_options: { id: string; option_text: string; position: number }[] };
+type Attempt = { id: string; quiz_id: string; score: number; passed: boolean; submitted_at: string };
+
+export default function PracticePage() {
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [selected, setSelected] = useState<Quiz | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<{ score: number; passed: boolean; correct_count: number; question_count: number } | null>(null);
+  const [grade, setGrade] = useState("");
+
+  const loadData = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) { setError("إعدادات المنصة غير مكتملة. حاول لاحقًا."); setLoading(false); return; }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setError("سجّل الدخول عشان تقدر تحل الاختبارات وتحفظ نتيجتك."); setLoading(false); return; }
+    const { data: profile } = await supabase.from("profiles").select("grade_level").eq("id", user.id).maybeSingle();
+    setGrade(profile?.grade_level ?? "");
+    let query = supabase.from("quizzes").select("id,title,description,pass_mark,course_id,courses!inner(title,subject,grade_level)").eq("courses.is_published", true).order("created_at", { ascending: false });
+    if (profile?.grade_level) query = query.eq("courses.grade_level", profile.grade_level);
+    const [{ data: quizData, error: quizError }, { data: attemptData }] = await Promise.all([
+      query,
+      supabase.from("quiz_attempts").select("id,quiz_id,score,passed,submitted_at").eq("student_id", user.id).order("submitted_at", { ascending: false }).limit(30),
+    ]);
+    if (quizError) setError("تعذر تحميل الاختبارات. حاول تحديث الصفحة.");
+    else setQuizzes((quizData ?? []) as unknown as Quiz[]);
+    setAttempts((attemptData ?? []) as Attempt[]);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  async function openQuiz(quiz: Quiz) {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setError(""); setResult(null); setAnswers({}); setQuestions([]); setSelected(quiz);
+    const { data, error: questionError } = await supabase.from("quiz_questions").select("id,prompt,position,quiz_options(id,option_text,position)").eq("quiz_id", quiz.id).order("position", { ascending: true });
+    if (questionError) { setError("تعذر تحميل أسئلة الاختبار."); return; }
+    const ordered = ((data ?? []) as unknown as Question[]).map((question) => ({ ...question, quiz_options: [...(question.quiz_options ?? [])].sort((a,b) => a.position-b.position) }));
+    setQuestions(ordered);
+  }
+
+  async function submitQuiz() {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !selected || submitting) return;
+    if (questions.some((question) => !answers[question.id])) { setError("جاوب عن كل الأسئلة قبل تسليم الاختبار."); return; }
+    setSubmitting(true); setError("");
+    const payload = questions.map((question) => ({ question_id: question.id, option_id: answers[question.id] }));
+    const { data, error: submitError } = await supabase.rpc("submit_quiz_attempt", { p_quiz_id: selected.id, p_answers: payload });
+    if (submitError || !data?.[0]) setError(submitError?.message?.includes("الاختبار غير متاح") ? "الاختبار لم يعد متاحًا." : "لم نتمكن من تصحيح الاختبار. حاول مرة أخرى.");
+    else {
+      const row = data[0];
+      setResult({ score: Number(row.score), passed: Boolean(row.passed), correct_count: Number(row.correct_count), question_count: Number(row.question_count) });
+      await loadData();
+    }
+    setSubmitting(false);
+  }
+
+  return <main dir="rtl" className="min-h-screen bg-slate-50 px-4 py-8 text-slate-800">
+    <div className="mx-auto max-w-5xl">
+      <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
+        <div><a href="/" className="text-sm font-bold text-teal-700">← الرئيسية</a><h1 className="mt-2 text-3xl font-black">التدريب والاختبارات</h1><p className="mt-2 text-sm text-slate-500">حل اختبارات كورساتك وشوف نتيجتك وتقدمك.</p></div>
+        <a href="/courses" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">تصفح الكورسات</a>
+      </header>
+      {grade && <p className="mb-4 text-sm text-slate-500">المحتوى المعروض لصفك: <b>{gradeLabel(grade)}</b></p>}
+      {error && <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {loading ? <div className="rounded-2xl bg-white p-8 text-center">جارٍ تحميل الاختبارات…</div> : selected ? <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <button onClick={() => { setSelected(null); setResult(null); setError(""); }} className="mb-5 text-sm font-bold text-teal-700">← رجوع للاختبارات</button>
+        <p className="text-xs font-bold text-teal-700">{selected.courses?.title} · {selected.courses?.subject}</p><h2 className="mt-2 text-2xl font-black">{selected.title}</h2><p className="mt-2 text-sm text-slate-500">{selected.description}</p>
+        {result ? <div className="mt-7 rounded-2xl bg-teal-50 p-6 text-center"><div className="text-sm font-bold text-teal-800">نتيجتك</div><div className="my-2 text-5xl font-black text-teal-900">{result.score}%</div><p className="font-bold">{result.correct_count} إجابة صحيحة من {result.question_count}</p><p className="mt-2 text-sm">{result.passed ? "اجتزت الاختبار بنجاح 🎉" : "راجع الدرس وحاول مرة أخرى."}</p><button onClick={() => { setSelected(null); setResult(null); }} className="mt-5 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white">العودة للاختبارات</button></div> : questions.length === 0 ? <p className="mt-6 rounded-xl bg-slate-50 p-5 text-sm text-slate-500">جارٍ تحميل الأسئلة أو لا توجد أسئلة متاحة في هذا الاختبار.</p> : <><div className="mt-6 space-y-5">{questions.map((question,index)=><fieldset key={question.id} className="rounded-xl border border-slate-200 p-4"><legend className="px-2 text-sm font-black">{index+1}. {question.prompt}</legend><div className="mt-2 grid gap-2 sm:grid-cols-2">{question.quiz_options.map((option)=><label key={option.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition ${answers[question.id]===option.id ? "border-teal-600 bg-teal-50" : "border-slate-200 hover:bg-slate-50"}`}><input type="radio" name={question.id} value={option.id} checked={answers[question.id]===option.id} onChange={()=>setAnswers((old)=>({...old,[question.id]:option.id}))}/>{option.option_text}</label>)}</div></fieldset>)}</div><button disabled={submitting} onClick={submitQuiz} className="mt-6 w-full rounded-xl bg-teal-700 px-5 py-3 font-black text-white disabled:opacity-50">{submitting ? "جارٍ التصحيح…" : "تسليم الاختبار وتصحيح الإجابات"}</button></>}
+      </section> : <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]"><section><h2 className="mb-3 text-lg font-black">الاختبارات المتاحة</h2>{quizzes.length===0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center"><div className="text-3xl">📝</div><h3 className="mt-3 font-black">مفيش اختبارات منشورة حاليًا</h3><p className="mt-2 text-sm text-slate-500">لما المدرس ينشر اختبارًا في أحد كورسات صفك هيظهر هنا.</p></div> : <div className="space-y-3">{quizzes.map((quiz)=><article key={quiz.id} className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-bold text-teal-700">{quiz.courses?.title} · {quiz.courses?.subject}</p><h3 className="mt-2 font-black">{quiz.title}</h3><p className="mt-1 text-sm text-slate-500">{quiz.description || "اختبر فهمك للدرس."}</p><button onClick={()=>void openQuiz(quiz)} className="mt-4 rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white">ابدأ الاختبار ←</button></article>)}</div>}</section><aside><h2 className="mb-3 text-lg font-black">آخر محاولاتك</h2><div className="rounded-2xl border border-slate-200 bg-white p-4">{attempts.length===0 ? <p className="text-sm text-slate-500">نتائجك هتظهر هنا بعد أول اختبار.</p> : <div className="space-y-3">{attempts.map((attempt)=><div key={attempt.id} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0"><div><p className="text-sm font-bold">{quizzes.find((quiz)=>quiz.id===attempt.quiz_id)?.title ?? "اختبار سابق"}</p><p className="mt-1 text-xs text-slate-400">{new Date(attempt.submitted_at).toLocaleDateString("ar-EG")}</p></div><span className={`rounded-lg px-3 py-2 text-sm font-black ${attempt.passed ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{Number(attempt.score)}%</span></div>)}</div>}</div></aside></div>}
+    </div>
+  </main>;
+}

@@ -16,7 +16,7 @@ const grades = [
 const features = [
   ["🎓","تعلم مع مدرسك","صفحات مدرسين وكورسات منظمة حسب المادة والصف."],
   ["🧫","معامل افتراضية","تجارب تفاعلية ونماذج ثلاثية الأبعاد قابلة للاستكشاف."],
-  ["📝","اختبر فهمك","اختبارات وواجبات ونتائج ومتابعة للتقدم."],
+  ["📝","اختبر فهمك","اختبارات تفاعلية وتصحيح تلقائي وسجل لنتائجك."],
   ["💬","اسأل وناقش","منتدى للأسئلة والإجابات داخل كل كورس."],
 ];
 
@@ -25,7 +25,7 @@ export default function HomePage() {
     <header className="platform-header">
       <div className="container header-inner">
         <a href="/" className="brand"><span className="brand-mark">V</span><span><b>Virtual Labs</b><small>منصة التعلم الذكي</small></span></a>
-        <nav className="main-nav"><a className="active" href="/">الرئيسية</a><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/teachers">المدرسون</a><a href="/assistant">المساعد الذكي</a><a href="/labs/models-3d">نماذج 3D</a></nav>
+        <nav className="main-nav"><a className="active" href="/">الرئيسية</a><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/teachers">المدرسون</a><a href="/assistant">المساعد الذكي</a><a href="/practice">الاختبارات</a><a href="/labs/models-3d">نماذج 3D</a></nav>
         <div className="header-actions"><a className="login-link" href="/login">تسجيل الدخول</a><a className="join-button" href="/signup">ابدأ مجانًا</a></div>
       </div>
     </header>

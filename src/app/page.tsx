@@ -11,8 +11,8 @@ export default function HomePage() {
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur-xl">
       <div className="container flex min-h-[78px] flex-wrap items-center justify-between gap-4 py-3">
         <a href="/" className="flex items-center gap-3 text-xl font-black text-slate-900"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-2xl text-white shadow-lg">⚗</span><span>Virtual <span className="text-teal-600">Labs</span><small className="block text-[10px] font-bold tracking-widest text-slate-400">LEARN · EXPLORE · DISCOVER</small></span></a>
-        <nav className="flex flex-wrap items-center gap-5 text-sm font-bold text-slate-600"><a href="/">الرئيسية</a><a href="#laboratories">المعامل</a><a href="#features">مميزاتنا</a><a href="#team">فريق العمل</a></nav>
-        <div className="flex flex-wrap items-center gap-2"><a href="/signup" className="rounded-xl bg-teal-50 px-4 py-3 text-sm font-black text-teal-800 transition hover:bg-teal-100">إنشاء حساب</a><a href="/login" className="primary-button">دخول الطالب <span>←</span></a></div>
+        <nav className="flex flex-wrap items-center gap-5 text-sm font-bold text-slate-600"><a href="/">الرئيسية</a><a href="#laboratories">المعامل</a><a href="#features">مميزاتنا</a><a href="#team">فريق العمل</a><a href="/courses">الكورسات</a><a href="/curriculum">تجارب المناهج</a></nav>
+        <div className="flex flex-wrap items-center gap-2"><a href="/signup" className="rounded-xl bg-teal-50 px-4 py-3 text-sm font-black text-teal-800 transition hover:bg-teal-100">إنشاء حساب</a><a href="/student/dashboard" className="rounded-xl px-3 py-3 text-sm font-bold text-slate-600 hover:text-teal-700">لوحة الطالب</a><a href="/login" className="primary-button">دخول الطالب <span>←</span></a></div>
       </div>
     </header>
     <section className="relative isolate overflow-hidden bg-[#0b1f3a] py-20 text-white md:py-28">

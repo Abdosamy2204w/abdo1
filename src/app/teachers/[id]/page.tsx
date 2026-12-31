@@ -20,13 +20,13 @@ export default function PublicTeacherPage() {
     const {data:gate,error:gateError}=await supabase.rpc("get_teacher_page_access",{p_teacher_id:id});
     if(gateError||!gate?.[0]){setError(gateError?.message||"تعذر تحميل الصفحة");return;}
     setAccess(gate[0]);
-    if(!gate[0].has_access){setTeacher({full_name:gate[0].teacher_name,headline:gate[0].headline,avatar_url:gate[0].avatar_url});return;}
+    if(!gate[0].has_access){setTeacher({full_name:gate[0].teacher_name??null,headline:gate[0].headline??null,avatar_url:gate[0].avatar_url??null,bio:null,subjects:[]});return;}
     const [p,c] = await Promise.all([
       supabase.from("profiles").select("full_name").eq("id",id).maybeSingle(),
       supabase.from("teacher_profiles").select("headline,bio,subjects,avatar_url").eq("user_id",id).maybeSingle(),
     ]);
     if(p.error||c.error){setError(p.error?.message||c.error?.message||"تعذر تحميل الصفحة");return;}
-    setTeacher({...p.data,...c.data});
+    setTeacher({full_name:p.data?.full_name??null,headline:c.data?.headline??null,bio:c.data?.bio??null,subjects:c.data?.subjects??[],avatar_url:c.data?.avatar_url??null});
     const result=await supabase.from("courses").select("id,title,description,subject,grade_level,cover_url,price").eq("teacher_id",id).eq("is_published",true).order("created_at",{ascending:false});
     if(result.error)setError(result.error.message);else setCourses(result.data??[]);
   })();},[id]);

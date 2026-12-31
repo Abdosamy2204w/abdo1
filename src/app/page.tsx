@@ -25,7 +25,7 @@ export default function HomePage() {
     <header className="platform-header">
       <div className="container header-inner">
         <a href="/" className="brand"><span className="brand-mark">V</span><span><b>Virtual Labs</b><small>منصة التعلم الذكي</small></span></a>
-        <nav className="main-nav"><a className="active" href="/">الرئيسية</a><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/teachers">المدرسون</a><a href="/labs/models-3d">نماذج 3D</a></nav>
+        <nav className="main-nav"><a className="active" href="/">الرئيسية</a><a href="/labs">المعامل</a><a href="/courses">الكورسات</a><a href="/teachers">المدرسون</a><a href="/labs/models-3d">نماذج 3D</a><a href="/feature-roadmap">خطة التوسع</a></nav>
         <div className="header-actions"><a className="login-link" href="/login">تسجيل الدخول</a><a className="join-button" href="/signup">ابدأ مجانًا</a></div>
       </div>
     </header>

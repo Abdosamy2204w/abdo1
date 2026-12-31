@@ -46,6 +46,16 @@ const PhysicsSpring = () => <PhysicsDiscoverySimulation mode="spring" />;
 const PhysicsHeat = () => <PhysicsDiscoverySimulation mode="heat" />;
 const PhysicsCircular = () => <PhysicsDiscoverySimulation mode="circular" />;
 const PhysicsPower = () => <PhysicsDiscoverySimulation mode="power" />;
+const PhysicsFreefall = () => <PhysicsDiscoverySimulation mode="freefall" />;
+const PhysicsFriction = () => <PhysicsDiscoverySimulation mode="friction" />;
+const PhysicsWork = () => <PhysicsDiscoverySimulation mode="work" />;
+const PhysicsOhm = () => <PhysicsDiscoverySimulation mode="ohm" />;
+const PhysicsSeries = () => <PhysicsDiscoverySimulation mode="series" />;
+const PhysicsParallel = () => <PhysicsDiscoverySimulation mode="parallel" />;
+const PhysicsWave = () => <PhysicsDiscoverySimulation mode="wave" />;
+const PhysicsLens = () => <PhysicsDiscoverySimulation mode="lens" />;
+const PhysicsExpansion = () => <PhysicsDiscoverySimulation mode="expansion" />;
+const PhysicsEfficiency = () => <PhysicsDiscoverySimulation mode="efficiency" />;
 const ChemistryBoyle = () => <ChemistryDiscoverySimulation mode="boyle" />;
 const ChemistryCharles = () => <ChemistryDiscoverySimulation mode="charles" />;
 const ChemistryIdealGas = () => <ChemistryDiscoverySimulation mode="ideal-gas" />;
@@ -93,6 +103,16 @@ const experiments: Record<string, Experiment> = {
   "physics-14": { title: "الحرارة والطاقة الحرارية", subject: "الفيزياء", description: "احسب كمية الحرارة اللازمة لتغيير درجة حرارة مادة.", component: PhysicsHeat },
   "physics-15": { title: "الحركة الدائرية", subject: "الفيزياء", description: "ادرس التسارع المركزي وعلاقته بالسرعة ونصف القطر.", component: PhysicsCircular },
   "physics-16": { title: "القدرة والشغل", subject: "الفيزياء", description: "غيّر الشغل والزمن واحسب القدرة المتوسطة.", component: PhysicsPower },
+  "physics-17": { title: "السقوط الحر", subject: "الفيزياء", description: "احسب مسافة السقوط والسرعة النهائية في نموذج مثالي.", component: PhysicsFreefall },
+  "physics-18": { title: "قوة الاحتكاك", subject: "الفيزياء", description: "استكشف أثر معامل الاحتكاك والقوة العمودية.", component: PhysicsFriction },
+  "physics-19": { title: "الشغل المبذول بزاوية", subject: "الفيزياء", description: "احسب الشغل عند تأثير قوة بزاوية على الإزاحة.", component: PhysicsWork },
+  "physics-20": { title: "قانون أوم", subject: "الفيزياء", description: "غيّر فرق الجهد والمقاومة واحسب شدة التيار.", component: PhysicsOhm },
+  "physics-21": { title: "المقاومات على التوالي", subject: "الفيزياء", description: "احسب المقاومة المكافئة والتيار في دائرة توالي.", component: PhysicsSeries },
+  "physics-22": { title: "المقاومات على التوازي", subject: "الفيزياء", description: "احسب المقاومة المكافئة والتيار في دائرة توازي.", component: PhysicsParallel },
+  "physics-23": { title: "خصائص الموجة", subject: "الفيزياء", description: "احسب سرعة انتشار الموجة من التردد والطول الموجي.", component: PhysicsWave },
+  "physics-24": { title: "معادلة العدسة الرقيقة", subject: "الفيزياء", description: "احسب بعد الصورة في نموذج عدسة مجمعة.", component: PhysicsLens },
+  "physics-25": { title: "التمدد الحراري الخطي", subject: "الفيزياء", description: "احسب تغير طول جسم مع تغير درجة الحرارة.", component: PhysicsExpansion },
+  "physics-26": { title: "كفاءة تحويل الطاقة", subject: "الفيزياء", description: "قارن الطاقة النافعة بالطاقة الداخلة.", component: PhysicsEfficiency },
   "chemistry-1": { title: "التفاعلات الكيميائية", subject: "الكيمياء", description: "شاهد اتحاد المواد المتفاعلة وتكوّن نواتج جديدة.", component: ChemicalReactionSimulation },
   "chemistry-2": { title: "تركيز وسرعة التصادمات", subject: "الكيمياء", description: "غيّر تركيز الجسيمات ولاحظ أثره في عدد التصادمات.", component: ConcentrationSimulation },
   "chemistry-3": { title: "الاتزان الكيميائي", subject: "الكيمياء", description: "استكشف تأثير التركيز ودرجة الحرارة على الاتزان.", component: ChemicalEquilibriumSimulation },

@@ -121,7 +121,7 @@ function StationEquipment({ lab }: { lab: Lab }) {
   </group>;
   return <group>
     <mesh position={[0, 1.35, 0]}><sphereGeometry args={[0.28, 24, 18]} /><meshStandardMaterial color="#6fae9a" roughness={0.35} /></mesh>
-    <mesh position={[0, 1.35, 0]}><torusGeometry args={[0.42, 0.025, 8, 40]} rotation={[Math.PI / 2.8, 0, 0]} /><meshStandardMaterial color="#d2e5d9" metalness={0.65} /></mesh>
+    <mesh position={[0, 1.35, 0]} rotation={[Math.PI / 2.8, 0, 0]}><torusGeometry args={[0.42, 0.025, 8, 40]} /><meshStandardMaterial color="#d2e5d9" metalness={0.65} /></mesh>
   </group>;
 }
 

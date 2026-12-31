@@ -623,3 +623,6 @@ for insert to authenticated with check (
 drop policy if exists "Students edit own ungraded submission" on public.assignment_submissions;
 
 grant select on public.profiles to anon;
+
+-- is_admin() is used by read policies that also apply to public visitors.
+grant execute on function public.is_admin() to anon, authenticated;

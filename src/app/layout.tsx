@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Virtual Labs | منصة المعامل الافتراضية",
+  title: "EduLab | تعلّم .. جرّب .. تفوّق",
   description:
-    "منصة تعليمية تفاعلية تجمع المعامل الافتراضية والمحاكاة العلمية والذكاء الاصطناعي.",
+    "EduLab منصة تعليمية تجمع الكورسات والدروس والاختبارات والمعامل الافتراضية التفاعلية ثلاثية الأبعاد.",
 };
 
 export default function RootLayout({

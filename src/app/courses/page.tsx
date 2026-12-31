@@ -1,10 +1,58 @@
 "use client";
-import {useEffect,useState} from "react";
+
 import Link from "next/link";
-import {getSupabaseBrowserClient,GRADE_OPTIONS,gradeLabel} from "@/lib/supabaseClient";
+import { useEffect, useMemo, useState } from "react";
+import { getSupabaseBrowserClient, GRADE_OPTIONS, gradeLabel } from "@/lib/supabaseClient";
+import "../reference-directory.css";
+
+type Course = { id:string; title:string; description:string|null; subject:string; grade_level:string; teacher_id:string; cover_url:string|null; price:number };
+
 export default function CoursesIndex(){
- const supabase=getSupabaseBrowserClient();const [courses,setCourses]=useState<any[]>([]),[grade,setGrade]=useState(""),[search,setSearch]=useState(""),[error,setError]=useState("");
- useEffect(()=>{if(!supabase)return;void(async()=>{let query=supabase.from("courses").select("id,title,description,subject,grade_level,teacher_id,cover_url,price").eq("is_published",true).order("created_at",{ascending:false});if(grade)query=query.eq("grade_level",grade);const {data,error:e}=await query;if(e)setError(e.message);else setCourses(data??[]);})();},[grade]);
- const filtered=courses.filter(c=>(c.title+" "+c.subject).toLowerCase().includes(search.toLowerCase()));
- return <main dir="rtl" className="min-h-screen bg-slate-50"><header className="bg-[#0b1f3a] px-5 py-12 text-white"><div className="mx-auto max-w-6xl"><Link href="/" className="text-teal-200">الرئيسية ←</Link><h1 className="mt-5 text-3xl font-black">الكورسات التعليمية</h1><p className="mt-3 text-slate-300">اختر كورسًا مناسبًا لصفك وابدأ التعلم مع المدرسين.</p></div></header><section className="mx-auto max-w-6xl px-5 py-10"><div className="grid gap-3 md:grid-cols-[1fr_260px]"><input className="input" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث باسم الكورس أو المادة"/><select className="input" value={grade} onChange={e=>setGrade(e.target.value)}><option value="">جميع الصفوف</option>{GRADE_OPTIONS.map(g=><option key={g.value} value={g.value}>{g.label}</option>)}</select></div>{error&&<p className="mt-4 text-rose-700">{error}</p>}<div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{filtered.map(c=><article key={c.id} className="overflow-hidden rounded-3xl border bg-white">{c.cover_url&&<img src={c.cover_url} alt="غلاف الكورس" className="h-40 w-full object-cover"/>}<div className="p-6"><p className="font-bold text-teal-700">{c.subject} · {gradeLabel(c.grade_level)}</p><h2 className="mt-3 text-xl font-black">{c.title}</h2><p className="mt-3 line-clamp-3 leading-7 text-slate-500">{c.description}</p><p className="mt-3 font-black">{c.price>0?`${c.price} جنيه`:"مجاني"}</p><Link href={`/courses/${c.id}`} className="primary-button mt-5 w-full">عرض الكورس ←</Link><Link href={`/teachers/${c.teacher_id}`} className="mt-3 block text-center text-sm font-bold text-teal-700">صفحة المدرس</Link></div></article>)}</div>{!filtered.length&&!error&&<p className="mt-8 rounded-2xl bg-white p-8 text-center text-slate-500">لا توجد كورسات مطابقة حاليًا.</p>}</section></main>;
+ const supabase=getSupabaseBrowserClient();
+ const [courses,setCourses]=useState<Course[]>([]);
+ const [grade,setGrade]=useState("");
+ const [search,setSearch]=useState("");
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState("");
+
+ useEffect(()=>{
+  let active=true;
+  async function load(){
+   setLoading(true);setError("");
+   if(!supabase){setLoading(false);setError("خدمة الكورسات غير متاحة حاليًا.");return;}
+   let query=supabase.from("courses").select("id,title,description,subject,grade_level,teacher_id,cover_url,price").eq("is_published",true).order("created_at",{ascending:false}).limit(100);
+   if(grade)query=query.eq("grade_level",grade);
+   const {data,error:e}=await query;
+   if(!active)return;
+   if(e)setError("تعذر تحميل الكورسات حاليًا. حاول مرة تانية.");
+   else setCourses((data??[]) as Course[]);
+   setLoading(false);
+  }
+  void load();return()=>{active=false;};
+ },[grade,supabase]);
+
+ const filtered=useMemo(()=>courses.filter(c=>(c.title+" "+c.subject).toLocaleLowerCase("ar").includes(search.trim().toLocaleLowerCase("ar"))),[courses,search]);
+ return <main dir="rtl" className="edu-directory">
+  <header className="edu-dir-hero"><div className="edu-dir-wrap">
+   <Link href="/" className="edu-dir-breadcrumb">الرئيسية ← الكورسات</Link>
+   <h1>اكتشف الكورسات التعليمية</h1>
+   <p>اختار المادة والمدرس والكورس المناسب لصفك، وابدأ رحلتك التعليمية.</p>
+   <Link href="/teachers" className="edu-dir-back">تعرّف على المدرسين ←</Link>
+  </div></header>
+  <section className="edu-dir-wrap" style={{paddingTop:24,paddingBottom:55}}>
+   <div className="edu-dir-tools">
+    <input className="edu-dir-input" value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث باسم الكورس أو المادة..." aria-label="البحث عن الكورسات"/>
+    <select className="edu-dir-select" value={grade} onChange={e=>setGrade(e.target.value)} aria-label="تصفية حسب الصف"><option value="">كل الصفوف الدراسية</option>{GRADE_OPTIONS.map(g=><option key={g.value} value={g.value}>{g.label}</option>)}</select>
+   </div>
+   <div className="edu-section-head"><div><span className="edu-section-kicker">COURSE CATALOG</span><h2>الكورسات المتاحة</h2><p>النتائج المعروضة من الكورسات المنشورة على المنصة.</p></div><span className="edu-more">{filtered.length} كورس</span></div>
+   {loading?<div className="edu-dir-empty">جاري تحميل الكورسات...</div>:error?<div className="edu-dir-empty">{error}</div>:filtered.length?
+    <div className="edu-dir-grid">{filtered.map(c=><article className="edu-dir-card" key={c.id}>
+     <div className="edu-dir-cover">{c.cover_url?<img src={c.cover_url} alt="غلاف الكورس"/>:"📚"}</div>
+     <div className="edu-dir-card-body"><span className="edu-dir-tag">{c.subject} · {gradeLabel(c.grade_level)}</span><h2>{c.title}</h2><p>{c.description||"تفاصيل المحتوى الدراسي متاحة داخل صفحة الكورس."}</p>
+      <div className="edu-dir-card-foot"><span className="edu-dir-price">{c.price>0?c.price+" جنيه":"كورس مجاني"}</span><Link className="edu-dir-link" href={"/courses/"+c.id}>تفاصيل الكورس ←</Link></div>
+      <Link className="edu-dir-link" style={{display:"inline-block",marginTop:12}} href={"/teachers/"+c.teacher_id}>صفحة المدرس</Link>
+     </div></article>)}</div>
+    :<div className="edu-dir-empty">مفيش كورسات منشورة مطابقة للبحث أو الصف المختار حاليًا.</div>}
+  </section>
+ </main>;
 }

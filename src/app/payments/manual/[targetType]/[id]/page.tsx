@@ -5,13 +5,16 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 
+type PaymentTarget = { amount: number; title: string };
+type ManualPaymentMethod = { id: string; label: string; instructions: string };
+
 export default function ManualPaymentPage() {
   const { targetType, id } = useParams<{ targetType: string; id: string }>();
   const router = useRouter();
   const supabase = getSupabaseBrowserClient();
   const [userId, setUserId] = useState("");
-  const [target, setTarget] = useState<any>(null);
-  const [methods, setMethods] = useState<any[]>([]);
+  const [target, setTarget] = useState<PaymentTarget | null>(null);
+  const [methods, setMethods] = useState<ManualPaymentMethod[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);

@@ -1,0 +1,99 @@
+name: Quality checks
+
+on:
+  pull_request:
+    branches:
+      - feature/platform-redesign-5000-users
+  push:
+    branches:
+      - feature/10k-learning-expansion-phase-01
+      - rebuild/edulab-green-reference
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Lint audit (legacy issues are tracked separately)
+        continue-on-error: true
+        run: npx eslint src
+      - name: Production build
+        run: npm run build
+      - name: Start production server and verify readiness
+        run: |
+          set -euo pipefail
+          npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/virtual-labs-next.log 2>&1 &
+          server_pid=$!
+          echo "$server_pid" > /tmp/virtual-labs-next.pid
+          ready=0
+          for attempt in {1..30}; do
+            http_code="$(curl --silent --show-error --output /tmp/virtual-labs-health.json --write-out '%{http_code}' http://127.0.0.1:3000/api/health || true)"
+            if [ "$http_code" = "200" ]; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "Production server process exited before becoming ready."
+              cat /tmp/virtual-labs-next.log
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Health endpoint did not return HTTP 200. Last response:"
+            cat /tmp/virtual-labs-health.json || true
+            echo "Production server log:"
+            cat /tmp/virtual-labs-next.log
+            exit 1
+          fi
+          cat /tmp/virtual-labs-health.json
+          node -e "const h=require('/tmp/virtual-labs-health.json'); if(h.status!=='ok'||h.checks?.supabaseConfiguration!=='configured') process.exit(1)"
+          for route in / /labs /labs/chemistry /labs/physics /labs/biology /labs/anatomy /labs/general-science /labs/models-3d /labs/world /courses /practice /assistant /login /signup /experiments/physics-1 /experiments/physics-2 /experiments/physics-3 /experiments/physics-4 /experiments/physics-5 /experiments/physics-6 /experiments/chemistry-1 /experiments/chemistry-2 /experiments/chemistry-3 /experiments/chemistry-4 /experiments/chemistry-5 /experiments/chemistry-6 /experiments/chemistry-7 /experiments/chemistry-8 /experiments/chemistry-9 /experiments/biology-1 /experiments/biology-2 /experiments/biology-3 /experiments/biology-4 /experiments/biology-5 /experiments/biology-6 /experiments/biology-7 /experiments/anatomy-1 /experiments/anatomy-2 /experiments/anatomy-3 /experiments/anatomy-4 /experiments/anatomy-5 /experiments/anatomy-6; do
+            curl --fail --silent --show-error "http://127.0.0.1:3000$route" > /dev/null
+          done
+      - name: Capture application screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npx --yes playwright@1.56.1 install chromium
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/ artifacts/home-desktop.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "390,844" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/ artifacts/home-mobile.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/labs artifacts/labs.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1800 http://127.0.0.1:3000/labs/models-3d artifacts/models-3d.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1800 http://127.0.0.1:3000/labs/world artifacts/game-world.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/login artifacts/login.png
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-labs-ui-screenshots
+          path: artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop production server
+        if: always()
+        run: |
+          if [ -f /tmp/virtual-labs-next.pid ]; then
+            kill "$(cat /tmp/virtual-labs-next.pid)" || true
+          fi

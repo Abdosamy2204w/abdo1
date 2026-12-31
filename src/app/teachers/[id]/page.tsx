@@ -5,24 +5,28 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { getSupabaseBrowserClient, gradeLabel } from "@/lib/supabaseClient";
 
+type TeacherProfileRecord = { full_name: string | null; headline: string | null; bio: string | null; subjects: string[]; avatar_url: string | null };
+type TeacherCourseRecord = { id: string; title: string; description: string | null; subject: string; grade_level: string; cover_url: string | null; price: number };
+type TeacherAccessRecord = { has_access: boolean; access_fee: number; teacher_name: string | null; avatar_url: string | null; headline: string | null };
+
 export default function PublicTeacherPage() {
   const { id } = useParams<{id:string}>();
   const supabase = getSupabaseBrowserClient();
-  const [teacher,setTeacher] = useState<any>(null);
-  const [courses,setCourses] = useState<any[]>([]);
-  const [access,setAccess] = useState<any>(null);
+  const [teacher,setTeacher] = useState<TeacherProfileRecord | null>(null);
+  const [courses,setCourses] = useState<TeacherCourseRecord[]>([]);
+  const [access,setAccess] = useState<TeacherAccessRecord | null>(null);
   const [error,setError] = useState("");
   useEffect(()=>{ if(!supabase||!id)return; void (async()=>{
     const {data:gate,error:gateError}=await supabase.rpc("get_teacher_page_access",{p_teacher_id:id});
     if(gateError||!gate?.[0]){setError(gateError?.message||"تعذر تحميل الصفحة");return;}
     setAccess(gate[0]);
-    if(!gate[0].has_access){setTeacher({full_name:gate[0].teacher_name,headline:gate[0].headline,avatar_url:gate[0].avatar_url});return;}
+    if(!gate[0].has_access){setTeacher({full_name:gate[0].teacher_name??null,headline:gate[0].headline??null,avatar_url:gate[0].avatar_url??null,bio:null,subjects:[]});return;}
     const [p,c] = await Promise.all([
       supabase.from("profiles").select("full_name").eq("id",id).maybeSingle(),
       supabase.from("teacher_profiles").select("headline,bio,subjects,avatar_url").eq("user_id",id).maybeSingle(),
     ]);
     if(p.error||c.error){setError(p.error?.message||c.error?.message||"تعذر تحميل الصفحة");return;}
-    setTeacher({...p.data,...c.data});
+    setTeacher({full_name:p.data?.full_name??null,headline:c.data?.headline??null,bio:c.data?.bio??null,subjects:c.data?.subjects??[],avatar_url:c.data?.avatar_url??null});
     const result=await supabase.from("courses").select("id,title,description,subject,grade_level,cover_url,price").eq("teacher_id",id).eq("is_published",true).order("created_at",{ascending:false});
     if(result.error)setError(result.error.message);else setCourses(result.data??[]);
   })();},[id]);

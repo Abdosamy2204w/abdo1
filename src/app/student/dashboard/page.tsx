@@ -3,9 +3,14 @@ import { useEffect,useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient,gradeLabel } from "@/lib/supabaseClient";
+type StudentProfile = { full_name: string | null; grade_level: string };
+type StudentCourse = { id: string; title: string; subject: string; grade_level: string };
+type StudentAttempt = { id: string; score: number; passed: boolean; submitted_at: string; quiz_id: string };
+type StudentAssignment = { id: string; title: string; description: string; due_at: string | null; course_id: string };
+
 export default function StudentDashboardPage(){
  const supabase=getSupabaseBrowserClient(),router=useRouter();
- const [profile,setProfile]=useState<any>(null),[courses,setCourses]=useState<any[]>([]),[attempts,setAttempts]=useState<any[]>([]),[assignments,setAssignments]=useState<any[]>([]),[progress,setProgress]=useState(0),[error,setError]=useState("");
+ const [profile,setProfile]=useState<StudentProfile | null>(null),[courses,setCourses]=useState<StudentCourse[]>([]),[attempts,setAttempts]=useState<StudentAttempt[]>([]),[assignments,setAssignments]=useState<StudentAssignment[]>([]),[progress,setProgress]=useState(0),[error,setError]=useState("");
  useEffect(()=>{if(!supabase)return;void(async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user){router.replace("/login");return;}
  const p=await supabase.from("profiles").select("full_name,grade_level").eq("id",user.id).single();if(p.error){setError(p.error.message);return;}setProfile(p.data);
  const [c,a,pr,hw]=await Promise.all([supabase.from("courses").select("id,title,subject,grade_level").eq("grade_level",p.data.grade_level).eq("is_published",true),supabase.from("quiz_attempts").select("id,score,passed,submitted_at,quiz_id").eq("student_id",user.id).order("submitted_at",{ascending:false}).limit(10),supabase.from("lesson_progress").select("lesson_id,completed_at").eq("student_id",user.id),supabase.from("assignments").select("id,title,description,due_at,course_id").eq("grade_level",p.data.grade_level).eq("is_published",true).order("created_at",{ascending:false}).limit(10)]);

@@ -9,6 +9,16 @@ import { getSupabaseBrowserClient, GRADE_OPTIONS, gradeLabel } from "@/lib/supab
 type Course = { id: string; title: string; subject: string; grade_level: string; is_published: boolean; price: number; cover_url: string | null };
 type Section = { id: string; course_id: string; title: string; position: number };
 type Quiz = { id: string; course_id: string; title: string; pass_mark: number };
+type BankQuestion = { id: string; quiz_id: string; prompt: string; quizzes?: { title: string } | null };
+type QuizAttemptSummary = { quiz_id: string; score: number; passed: boolean };
+type CourseLesson = { id: string; section_id: string; title: string; video_url: string | null };
+type ExperimentVideoAssignment = { experiment_key: string; lesson_id: string };
+const EXPERIMENT_VIDEO_OPTIONS = [
+  ...Array.from({ length: 6 }, (_, i) => ({ value: `physics-${i + 1}`, label: `الفيزياء — تجربة ${i + 1}` })),
+  ...Array.from({ length: 9 }, (_, i) => ({ value: `chemistry-${i + 1}`, label: `الكيمياء — تجربة ${i + 1}` })),
+  ...Array.from({ length: 7 }, (_, i) => ({ value: `biology-${i + 1}`, label: `الأحياء — تجربة ${i + 1}` })),
+  ...Array.from({ length: 6 }, (_, i) => ({ value: `anatomy-${i + 1}`, label: `التشريح — تجربة ${i + 1}` })),
+];
 
 export default function TeacherDashboardPage() {
   const supabase = getSupabaseBrowserClient();
@@ -17,6 +27,15 @@ export default function TeacherDashboardPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [questionBank, setQuestionBank] = useState<BankQuestion[]>([]);
+  const [quizAttempts, setQuizAttempts] = useState<QuizAttemptSummary[]>([]);
+  const [courseLessons, setCourseLessons] = useState<CourseLesson[]>([]);
+  const [experimentVideoAssignments, setExperimentVideoAssignments] = useState<ExperimentVideoAssignment[]>([]);
+  const [selectedExperimentKey, setSelectedExperimentKey] = useState("physics-1");
+  const [selectedExperimentLesson, setSelectedExperimentLesson] = useState("");
+  const [questionSearch, setQuestionSearch] = useState("");
+  const [editingQuestionId, setEditingQuestionId] = useState("");
+  const [editingPrompt, setEditingPrompt] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -54,16 +73,36 @@ export default function TeacherDashboardPage() {
   }
 
   async function loadCourseItems(courseId: string) {
-    if (!supabase || !courseId) { setSections([]); setQuizzes([]); return; }
-    const [sectionResult, quizResult] = await Promise.all([
+    if (!supabase || !courseId) { setSections([]); setQuizzes([]); setQuestionBank([]); setQuizAttempts([]); setCourseLessons([]); setExperimentVideoAssignments([]); return; }
+    const [sectionResult, quizResult, questionResult, videoAssignmentResult] = await Promise.all([
       supabase.from("course_sections").select("id,course_id,title,position").eq("course_id", courseId).order("position"),
       supabase.from("quizzes").select("id,course_id,title,pass_mark").eq("course_id", courseId).order("created_at", { ascending: false }),
+      supabase.from("quiz_questions").select("id,quiz_id,prompt,quizzes!inner(title,course_id)").eq("quizzes.course_id", courseId).order("position"),
+      supabase.from("experiment_video_assignments").select("experiment_key,lesson_id").eq("course_id", courseId),
     ]);
     setSections(sectionResult.data ?? []);
     setQuizzes(quizResult.data ?? []);
+    setQuestionBank((questionResult.data ?? []) as unknown as BankQuestion[]);
+    setExperimentVideoAssignments((videoAssignmentResult.data ?? []) as ExperimentVideoAssignment[]);
+    const sectionIds = (sectionResult.data ?? []).map((section) => section.id);
+    if (sectionIds.length) {
+      const { data: lessons } = await supabase.from("lessons").select("id,section_id,title,video_url").in("section_id", sectionIds).order("position");
+      setCourseLessons((lessons ?? []) as CourseLesson[]);
+      setSelectedExperimentLesson(lessons?.[0]?.id || "");
+    } else {
+      setCourseLessons([]);
+      setSelectedExperimentLesson("");
+    }
+    const quizIds = (quizResult.data ?? []).map((quiz) => quiz.id);
+    if (quizIds.length) {
+      const { data: attempts } = await supabase.from("quiz_attempts").select("quiz_id,score,passed").in("quiz_id", quizIds);
+      setQuizAttempts((attempts ?? []) as QuizAttemptSummary[]);
+    } else setQuizAttempts([]);
   }
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous data loading or timer submission
   useEffect(() => { void load(); }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous data loading or timer submission
   useEffect(() => { void loadCourseItems(selectedCourse); }, [selectedCourse]);
 
   async function runAction(event: FormEvent, action: () => Promise<{ error: { message: string } | null }>) {
@@ -120,6 +159,19 @@ export default function TeacherDashboardPage() {
     setLessonForm({ section_id: "", title: "", description: "", video_url: "", unlock_quiz_id: "" });
     setVideoFile(null);
   }
+  async function saveExperimentVideoAssignment(event: FormEvent) {
+    await runAction(event, async () => {
+      if (!supabase) return { error: { message: "إعداد Supabase غير مكتمل." } };
+      if (!selectedCourse || !selectedExperimentLesson) return { error: { message: "اختر درسًا يحتوي على فيديو أولًا." } };
+      const lesson = courseLessons.find((item) => item.id === selectedExperimentLesson);
+      if (!lesson?.video_url) return { error: { message: "الدرس المحدد لا يحتوي على فيديو. أضف الفيديو أولًا." } };
+      return await supabase.from("experiment_video_assignments").upsert(
+        { course_id: selectedCourse, experiment_key: selectedExperimentKey, lesson_id: selectedExperimentLesson },
+        { onConflict: "course_id,experiment_key" },
+      );
+    });
+  }
+
   async function createQuiz(event: FormEvent) {
     await runAction(event, async () => !supabase ? { error: { message: "إعداد Supabase غير مكتمل." } } : await supabase.from("quizzes").insert({ course_id: selectedCourse, title: quizTitle, pass_mark: Number(passMark) }));
     setQuizTitle("");
@@ -142,6 +194,53 @@ export default function TeacherDashboardPage() {
     });
     setQuestionForm({ quiz_id: "", prompt: "", options: ["", "", "", ""], correct: "0" });
   }
+  async function saveBankQuestionEdit(question: BankQuestion) {
+    if (!supabase || !editingPrompt.trim()) return;
+    setError(""); setMessage(""); setBusy(true);
+    const { error: updateError } = await supabase.from("quiz_questions").update({ prompt: editingPrompt.trim() }).eq("id", question.id);
+    if (updateError) setError(updateError.message);
+    else {
+      setMessage("تم تحديث نص السؤال.");
+      setEditingQuestionId("");
+      setEditingPrompt("");
+      await loadCourseItems(selectedCourse);
+    }
+    setBusy(false);
+  }
+
+  function exportQuestionBank() {
+    const rows = [["الاختبار", "السؤال"], ...questionBank.map((question) => [question.quizzes?.title ?? "", question.prompt])];
+    const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "question-bank.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportQuizAnalytics() {
+    const rows = [["الاختبار", "عدد المحاولات", "متوسط الدرجات", "نسبة الاجتياز"]];
+    quizPerformance.forEach((quiz) => rows.push([quiz.title, String(quiz.attempts), String(quiz.average) + "%", String(quiz.passRate) + "%"]));
+    const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "quiz-analytics.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function deleteBankQuestion(question: BankQuestion) {
+    if (!supabase || !window.confirm("هل تريد حذف السؤال واختياراته وإجابته الصحيحة؟")) return;
+    setError(""); setMessage(""); setBusy(true);
+    const { error: deleteError } = await supabase.from("quiz_questions").delete().eq("id", question.id);
+    if (deleteError) setError(deleteError.message);
+    else { setMessage("تم حذف السؤال من بنك الأسئلة."); await loadCourseItems(selectedCourse); }
+    setBusy(false);
+  }
+
   async function saveTeacherProfile(event: FormEvent) {
     await runAction(event, async () => {
       if (!supabase) return { error: { message: "إعداد Supabase غير مكتمل." } };
@@ -165,13 +264,18 @@ export default function TeacherDashboardPage() {
     if (updateError) setError(updateError.message); else { setMessage(course.is_published ? "تم إخفاء الكورس." : "تم نشر الكورس."); await load(); }
   }
 
+  const quizPerformance = quizzes.map((quiz) => {
+    const rows = quizAttempts.filter((attempt) => attempt.quiz_id === quiz.id);
+    return { ...quiz, attempts: rows.length, average: rows.length ? Math.round(rows.reduce((sum, row) => sum + Number(row.score || 0), 0) / rows.length) : 0, passRate: rows.length ? Math.round(rows.filter((row) => row.passed).length / rows.length * 100) : 0 };
+  });
+
   if (!supabase) return <Notice text="إعداد Supabase غير مكتمل. أضف مفاتيح الاتصال في إعدادات Vercel." />;
   return <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-900">
     <header className="border-b bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5"><Link href="/" className="text-xl font-black text-slate-900">⚗ Virtual Labs <span className="text-teal-600">/ لوحة المدرس</span></Link><Link href="/courses" className="font-bold text-teal-700">استعراض الكورسات ←</Link></div></header>
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10">
       <div><p className="font-black text-teal-700">مساحة إدارة المحتوى</p><h1 className="mt-2 text-3xl font-black">لوحة تحكم المدرس</h1><p className="mt-2 text-slate-500">أنشئ كورساتك، نظم الدروس، اربط الاختبارات بالفيديوهات، وتابع الأسئلة.</p></div>
       {error && <Alert text={error} kind="error" />}{message && <Alert text={message} kind="success" />}
-      <section className="grid gap-5 md:grid-cols-3"><Metric label="كورساتك" value={courses.length}/><Metric label="الوحدات في الكورس المحدد" value={sections.length}/><Metric label="الاختبارات" value={quizzes.length}/></section>
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><Metric label="كورساتك" value={courses.length}/><Metric label="الوحدات في الكورس المحدد" value={sections.length}/><Metric label="الاختبارات" value={quizzes.length}/><Metric label="أسئلة بنك الكورس" value={questionBank.length}/></section>
       <div className="grid gap-7 lg:grid-cols-[1fr_1fr]">
         <Panel title="إنشاء كورس جديد">
           <form onSubmit={createCourse} className="space-y-3"><Field label="اسم الكورس"><input required value={courseForm.title} onChange={e=>setCourseForm({...courseForm,title:e.target.value})} className="input" placeholder="مثال: أساسيات العلوم"/></Field><Field label="المادة"><input required value={courseForm.subject} onChange={e=>setCourseForm({...courseForm,subject:e.target.value})} className="input" placeholder="علوم / فيزياء / كيمياء"/></Field><Field label="الصف الدراسي"><select className="input" value={courseForm.grade_level} onChange={e=>setCourseForm({...courseForm,grade_level:e.target.value})}>{GRADE_OPTIONS.map(g=><option key={g.value} value={g.value}>{g.label}</option>)}</select></Field><Field label="وصف الكورس"><textarea value={courseForm.description} onChange={e=>setCourseForm({...courseForm,description:e.target.value})} className="input min-h-24" /></Field><Field label="سعر الكورس بالجنيه (0 مجاني)"><input type="number" min="0" step="0.01" required className="input" value={courseForm.price} onChange={e=>setCourseForm({...courseForm,price:e.target.value})}/></Field><Field label="صورة غلاف الكورس"><input type="file" accept="image/png,image/jpeg,image/webp" className="input" onChange={e=>setCourseCoverFile(e.target.files?.[0]??null)}/><span className="mt-1 block text-xs text-slate-500">PNG أو JPG أو WebP، حتى 5 ميجابايت.</span></Field><button disabled={busy} className="primary-button w-full">إنشاء الكورس</button></form>
@@ -188,7 +292,26 @@ export default function TeacherDashboardPage() {
         <Panel title="إضافة وحدة"><form onSubmit={createSection} className="space-y-3"><Field label="اسم الوحدة"><input required className="input" value={sectionTitle} onChange={e=>setSectionTitle(e.target.value)}/></Field><button className="primary-button w-full">إضافة الوحدة</button></form><div className="mt-4 space-y-2">{sections.map(s=><div key={s.id} className="rounded-xl bg-slate-50 p-3 font-bold">{s.title}</div>)}</div></Panel>
         <Panel title="إضافة اختبار"><form onSubmit={createQuiz} className="space-y-3"><Field label="اسم الاختبار"><input required className="input" value={quizTitle} onChange={e=>setQuizTitle(e.target.value)}/></Field><Field label="درجة النجاح (%)"><input type="number" min="1" max="100" required className="input" value={passMark} onChange={e=>setPassMark(e.target.value)}/></Field><button className="primary-button w-full">إنشاء الاختبار</button></form><div className="mt-4 space-y-2">{quizzes.map(q=><div key={q.id} className="rounded-xl bg-slate-50 p-3"><b>{q.title}</b><span className="mr-2 text-xs text-slate-500">درجة النجاح {q.pass_mark}%</span><Link href={`/courses/${selectedCourse}/quizzes/${q.id}`} className="mr-3 text-sm font-bold text-teal-700">عرض</Link></div>)}</div></Panel>
         <Panel title="إضافة درس وفيديو"><form onSubmit={createLesson} className="space-y-3"><Field label="الوحدة"><select required className="input" value={lessonForm.section_id} onChange={e=>setLessonForm({...lessonForm,section_id:e.target.value})}><option value="">اختر وحدة</option>{sections.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></Field><Field label="اسم الدرس"><input required className="input" value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></Field><Field label="رابط فيديو خارجي (اختياري)"><input type="url" className="input" dir="ltr" value={lessonForm.video_url} onChange={e=>setLessonForm({...lessonForm,video_url:e.target.value})} placeholder="https://..."/></Field><Field label="أو ارفع فيديو خاصًا للمنصة (MP4 / WebM)"><input type="file" accept="video/mp4,video/webm,video/quicktime" className="input" onChange={e=>setVideoFile(e.target.files?.[0] ?? null)}/><span className="mt-1 block text-xs text-slate-500">الحد الأقصى 500 ميجابايت. الفيديوهات المرفوعة تحفظ في مساحة خاصة وتخضع لقفل الاختبار.</span></Field><Field label="وصف الدرس"><textarea className="input" value={lessonForm.description} onChange={e=>setLessonForm({...lessonForm,description:e.target.value})}/></Field><Field label="اختبار مطلوب قبل فتح الفيديو (اختياري)"><select className="input" value={lessonForm.unlock_quiz_id} onChange={e=>setLessonForm({...lessonForm,unlock_quiz_id:e.target.value})}><option value="">بدون اختبار مسبق</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><button className="primary-button w-full">إضافة الدرس</button></form></Panel>
+        <Panel title="ربط شرح المدرس بتجربة داخل المعمل">
+          <form onSubmit={saveExperimentVideoAssignment} className="space-y-3">
+            <Field label="التجربة"><select className="input" value={selectedExperimentKey} onChange={e=>setSelectedExperimentKey(e.target.value)}>{EXPERIMENT_VIDEO_OPTIONS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></Field>
+            <Field label="درس الشرح الذي سيظهر على شاشة المعمل"><select required className="input" value={selectedExperimentLesson} onChange={e=>setSelectedExperimentLesson(e.target.value)}><option value="">اختر درسًا</option>{courseLessons.map(lesson=><option key={lesson.id} value={lesson.id}>{lesson.title}{lesson.video_url?" — فيديو مضاف":" — بدون فيديو"}</option>)}</select></Field>
+            <button disabled={busy||!selectedExperimentLesson} className="primary-button w-full">حفظ ربط الشرح</button>
+          </form>
+          <div className="mt-4 space-y-2">{experimentVideoAssignments.map(item=><div key={item.experiment_key} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm"><span className="font-bold">{EXPERIMENT_VIDEO_OPTIONS.find(option=>option.value===item.experiment_key)?.label ?? item.experiment_key}</span><button type="button" disabled={busy} onClick={async()=>{if(!supabase)return;setBusy(true);const result=await supabase.from("experiment_video_assignments").delete().eq("course_id",selectedCourse).eq("experiment_key",item.experiment_key);if(result.error)setError(result.error.message);else{setMessage("تم إلغاء ربط الفيديو.");await loadCourseItems(selectedCourse);}setBusy(false);}} className="text-xs font-bold text-rose-700">إلغاء الربط</button></div>)}</div>
+          <p className="mt-3 text-xs leading-6 text-slate-500">ارفع الفيديو داخل درس الكورس أولًا، ثم اربط الدرس بالتجربة. الوصول للفيديو يظل خاضعًا لصلاحيات الكورس.</p>
+        </Panel>
         <Panel title="إضافة سؤال للاختبار"><form onSubmit={addQuestion} className="space-y-3"><Field label="الاختبار"><select required className="input" value={questionForm.quiz_id} onChange={e=>setQuestionForm({...questionForm,quiz_id:e.target.value})}><option value="">اختر اختبارًا</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><Field label="نص السؤال"><textarea required className="input min-h-20" value={questionForm.prompt} onChange={e=>setQuestionForm({...questionForm,prompt:e.target.value})}/></Field>{questionForm.options.map((value,index)=><Field key={index} label={`الاختيار ${index+1}`}><input className="input" value={value} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((v,i)=>i===index?e.target.value:v)})}/></Field>)}<Field label="رقم الإجابة الصحيحة"><select className="input" value={questionForm.correct} onChange={e=>setQuestionForm({...questionForm,correct:e.target.value})}>{questionForm.options.map((_,i)=><option key={i} value={i}>الاختيار {i+1}</option>)}</select></Field><button className="primary-button w-full">حفظ السؤال والإجابة</button></form></Panel>
+        <Panel title="تحليلات أداء الاختبارات">
+          {quizPerformance.length > 0 && <button type="button" onClick={exportQuizAnalytics} className="mb-3 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-teal-700">تصدير الإحصائيات CSV ↓</button>}
+          {quizPerformance.length === 0 ? <p className="text-sm text-slate-500">أنشئ اختبارًا لعرض إحصائياته هنا.</p> : <div className="space-y-3">{quizPerformance.map((quiz)=><article key={quiz.id} className="rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><b>{quiz.title}</b><span className="text-xs text-slate-500">{quiz.attempts} محاولة</span></div><div className="mt-3 grid grid-cols-2 gap-3"><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">متوسط الدرجات</p><p className="mt-1 text-xl font-black">{quiz.average}%</p></div><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">نسبة الاجتياز</p><p className="mt-1 text-xl font-black">{quiz.passRate}%</p></div></div></article>)}</div>}
+        </Panel>
+        <Panel title="بنك أسئلة الكورس">
+          {questionBank.length > 0 && <button type="button" onClick={exportQuestionBank} className="mb-3 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-teal-700">تصدير بنك الأسئلة CSV ↓</button>}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-slate-500">كل الأسئلة المضافة لاختبارات الكورس المحدد.</p><span className="rounded-lg bg-teal-50 px-3 py-1 text-sm font-black text-teal-800">{questionBank.length} سؤال</span></div>
+          <input value={questionSearch} onChange={(event)=>setQuestionSearch(event.target.value)} placeholder="ابحث في أسئلة الكورس..." className="mb-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"/>
+          {questionBank.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">لم تتم إضافة أسئلة لهذا الكورس بعد.</p> : <div className="max-h-[460px] space-y-2 overflow-y-auto">{questionBank.filter((question)=>(question.prompt+" "+(question.quizzes?.title??"")).toLowerCase().includes(questionSearch.toLowerCase())).map((question,index)=><article key={question.id} className="rounded-xl border border-slate-100 p-3"><p className="text-xs font-bold text-teal-700">{question.quizzes?.title ?? "اختبار"}</p>{editingQuestionId===question.id ? <div className="mt-2 space-y-2"><textarea value={editingPrompt} onChange={(event)=>setEditingPrompt(event.target.value)} className="input min-h-20"/><div className="flex gap-2"><button type="button" disabled={busy||!editingPrompt.trim()} onClick={()=>void saveBankQuestionEdit(question)} className="primary-button">حفظ التعديل</button><button type="button" onClick={()=>setEditingQuestionId("")} className="secondary-button">إلغاء</button></div></div> : <><p className="mt-1 text-sm font-bold">{index+1}. {question.prompt}</p><div className="mt-3 flex gap-2"><button type="button" disabled={busy} onClick={()=>{setEditingQuestionId(question.id);setEditingPrompt(question.prompt);}} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">تعديل السؤال</button><button type="button" disabled={busy} onClick={()=>void deleteBankQuestion(question)} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50">حذف</button></div></>}</article>)}</div>}
+        </Panel>
       </div></>}
       <div className="flex flex-wrap gap-3"><Link href="/teacher/assignments" className="primary-button inline-flex">إدارة الواجبات وتصحيح تسليمات الطلاب ←</Link><Link href="/teacher/curriculum" className="secondary-button">توثيق تجارب المناهج</Link></div>
       <Panel title="منتدى الأسئلة"><p className="text-slate-600">يمكنك متابعة أسئلة الطلاب والرد عليها من صفحة الكورس العامة. الردود تظهر لجميع زوار الكورس المنشور.</p>{selectedCourse&&<Link href={`/courses/${selectedCourse}`} className="mt-3 inline-block font-black text-teal-700">فتح منتدى الكورس المحدد ←</Link>}</Panel>

@@ -1,7 +1,7 @@
 # Virtual Labs Platform - Setup Guide
 
 ## 1. Requirements
-- Node.js 20 or newer
+- Node.js 22 or newer
 - npm
 - Git
 
@@ -9,13 +9,19 @@
 
 Run:
 
-npm install
+npm ci
 
 ## 3. Environment Variables
 
 Copy `.env.example` to `.env.local`.
 
-Add the required Supabase and AI credentials.
+Add these environment variables in `.env.local`:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `OPENAI_API_KEY` (server-side only; optional until the AI assistant is enabled)
+- `SUPABASE_SERVICE_ROLE_KEY` (server-side only; never expose it in browser code)
+- `NEXT_PUBLIC_APP_URL`
 
 Never share secret keys publicly.
 

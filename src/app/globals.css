@@ -141,3 +141,10 @@ body{background:var(--paper);color:var(--ink)}
 .nova-method{background:#104b2d}
 .nova-steps article>b,.nova-steps article>span{color:#9ce0b0}
 .nova-teacher{background:#edf7ef}
+
+/* Shared utility-color alignment for existing authenticated screens */
+.text-teal-700,.text-emerald-700{color:#16864b!important}
+.bg-teal-600,.bg-emerald-600{background-color:#16864b!important}
+.bg-teal-50,.bg-emerald-50{background-color:#edf8f0!important}
+.border-teal-200,.border-emerald-200{border-color:#b9dfc3!important}
+.ring-teal-500,.ring-emerald-500{--tw-ring-color:#16864b!important}

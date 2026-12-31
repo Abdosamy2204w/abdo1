@@ -106,3 +106,38 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;
 @media(max-width:900px){.nova-links{gap:14px}.nova-links a{font-size:10px}.nova-pathways{grid-template-columns:repeat(2,minmax(0,1fr))}.nova-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}.nova-hero-grid{gap:20px}}
 @media(max-width:680px){.nova-header{height:auto}.nova-nav{padding:12px 0;flex-wrap:wrap}.nova-links{order:3;width:100%;overflow:auto;justify-content:space-between;gap:18px;padding:5px 0}.nova-links a{white-space:nowrap}.nova-actions{gap:10px}.nova-cta{padding:10px 13px}.nova-hero{padding-top:42px}.nova-hero-grid{grid-template-columns:1fr;gap:0}.nova-hero-copy{padding-bottom:5px}.nova-hero h1{font-size:43px}.nova-hero-copy>p{font-size:13px}.nova-visual{height:350px}.nova-panel{width:260px;height:300px}.nova-orbit-a{width:330px;height:220px}.nova-orbit-b{width:260px;height:310px}.nova-float-top{right:0;top:20px}.nova-float-bottom{left:0;bottom:20px}.nova-stagebar{padding:17px 0;align-items:flex-start;flex-direction:column}.nova-stagebar>div{width:100%;flex-wrap:wrap}.nova-stagebar a{flex:1;justify-content:space-between}.nova-section,.nova-path-section,.nova-method{padding:58px 0}.nova-section-head{align-items:flex-start;flex-direction:column}.nova-subjects{grid-template-columns:1fr}.nova-pathways{grid-template-columns:1fr 1fr}.nova-method-grid{grid-template-columns:1fr;gap:35px}.nova-teacher-inner{align-items:flex-start;flex-direction:column}.nova-footer-inner{justify-content:center;text-align:center}.nova-footer-inner>div{width:100%;justify-content:center}}
 @media(max-width:390px){.nova-pathways{grid-template-columns:1fr}.nova-brand{min-width:auto}.nova-signin{font-size:10px}.nova-actions{gap:7px}}
+
+
+/* EduLab green identity — shared theme layer */
+:root{--navy:#145b35;--navy-deep:#0b4729;--teal:#16864b;--mint:#e8f6ec;--ink:#20392a;--muted:#718477;--line:#e2ece5;--paper:#f7faf8}
+body{background:var(--paper);color:var(--ink)}
+.section-title,.brand,.section-heading h2,.grade-layout h2,.teacher-cta h2{color:#145b35}
+.primary-button,.join-button{background:linear-gradient(135deg,#16864b,#086238);box-shadow:0 8px 18px #08623824}
+.join-button:hover{background:#07552f}
+.main-nav a:hover,.main-nav a.active,.text-link,.section-kicker{color:#16864b}
+.main-nav a.active:after{background:#16864b}
+.hero-section{background:linear-gradient(115deg,#f0faf2 0%,#f7fbf8 55%,#eef8f0 100%)}
+.eyebrow{border-color:#cce8d3;background:#eff9f1;color:#116b3a}
+.hero-copy h1 em{color:#16864b}
+.art-orbit{border-color:#a9d9b7}.orbit-two{border-color:#c4e3cb}
+.art-main-card{background:linear-gradient(150deg,#07552f,#16884b);box-shadow:0 30px 65px #0b5d3430}
+.art-atom{background:radial-gradient(circle at 35% 30%,#e0ffea,#65c987 45%,#16864b);color:#12492c;box-shadow:0 0 0 15px #ffffff0c,0 0 55px #35b96a4a}
+.trust-inner b{background:#f0f8f2}
+.subject-card:hover{border-color:#a9d9b7;box-shadow:0 12px 28px #164a2810}
+.subject-icon.mint,.subject-icon.green{background:#e8f6ec}
+.subject-icon.blue{background:#edf6ef}
+.grade-section{background:#f1f8f2}
+.grade-pills a:hover{background:#e8f6ec;border-color:#a9d9b7;color:#116b3a}
+.nova-header{background:#fff}
+.nova-brand-mark{background:linear-gradient(145deg,#16864b,#086238)}
+.nova-links a:hover,.nova-links a.active,.nova-eyebrow,.nova-text-link,.nova-subject-arrow{color:#16864b}
+.nova-cta,.nova-signup,.nova-primary{background:linear-gradient(135deg,#16864b,#086238);color:#fff}
+.nova-hero{background:linear-gradient(115deg,#f0faf2,#f7fbf8 55%,#eef8f0)}
+.nova-hero h1 em,.nova-hero h1 span{color:#16864b}
+.nova-panel{background:linear-gradient(150deg,#07552f,#16884b)}
+.nova-molecule{background:radial-gradient(circle at 35% 30%,#e0ffea,#65c987 45%,#16864b)}
+.nova-subject:hover,.nova-path:hover{border-color:#a9d9b7}
+.nova-subject-icon.violet,.nova-path-top small{background:#e8f6ec;color:#16864b}
+.nova-method{background:#104b2d}
+.nova-steps article>b,.nova-steps article>span{color:#9ce0b0}
+.nova-teacher{background:#edf7ef}

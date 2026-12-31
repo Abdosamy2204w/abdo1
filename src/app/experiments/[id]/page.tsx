@@ -113,6 +113,17 @@ const AnatomyVision = () => <AnatomyDiscoverySimulation mode="vision" />;
 const AnatomyHearing = () => <AnatomyDiscoverySimulation mode="hearing" />;
 const AnatomyTemperature = () => <AnatomyDiscoverySimulation mode="temperature" />;
 const AnatomySkin = () => <AnatomyDiscoverySimulation mode="skin" />;
+
+const BiologyPyramid = () => <BiologyDiscoverySimulation mode="pyramid" />;
+const BiologyBacterial = () => <BiologyDiscoverySimulation mode="bacterial" />;
+const BiologyPhotosynthesis = () => <BiologyDiscoverySimulation mode="photosynthesis" />;
+const BiologyHardyWeinberg = () => <BiologyDiscoverySimulation mode="hardy-weinberg" />;
+const BiologyMutation = () => <BiologyDiscoverySimulation mode="mutation" />;
+const AnatomyMuscle = () => <AnatomyDiscoverySimulation mode="muscle" />;
+const AnatomyGasExchange = () => <AnatomyDiscoverySimulation mode="gas-exchange" />;
+const AnatomyCirculation = () => <AnatomyDiscoverySimulation mode="circulation" />;
+const AnatomyOsmoregulation = () => <AnatomyDiscoverySimulation mode="osmoregulation" />;
+const AnatomyBone = () => <AnatomyDiscoverySimulation mode="bone" />;
 const experiments: Record<string, Experiment> = {
   "physics-27": { title: "الطاقة الحركية", subject: "الفيزياء", description: "أثر الكتلة والسرعة في الطاقة الحركية.", component: PhysicsKinetic },
   "physics-28": { title: "الضغط الهيدروستاتيكي", subject: "الفيزياء", description: "أثر العمق وكثافة السائل في ضغط السائل الساكن.", component: PhysicsHydrostatic },
@@ -176,6 +187,11 @@ const experiments: Record<string, Experiment> = {
   "chemistry-24": { title: "حاصل التفاعل والاتزان", subject: "الكيمياء", description: "قارن Q وK لتحديد اتجاه التحول نحو الاتزان.", component: ChemistryEquilibrium },
   "chemistry-25": { title: "المحاليل المنظمة", subject: "الكيمياء", description: "استخدم معادلة هندرسون-هاسلبالخ لتقدير pH.", component: ChemistryBuffer },
   "chemistry-26": { title: "التوزيع الإلكتروني المبسط", subject: "الكيمياء", description: "وزّع الإلكترونات على مستويات الطاقة لعناصر أول 20.", component: ChemistryElectronConfig },
+  "biology-23": { title: "هرم الطاقة البيئي", subject: "الأحياء", description: "تتبع الطاقة المتاحة عبر المستويات الغذائية.", component: BiologyPyramid },
+  "biology-24": { title: "نمو جماعة بكتيرية", subject: "الأحياء", description: "أثر معدل النمو والزمن في حجم جماعة افتراضية.", component: BiologyBacterial },
+  "biology-25": { title: "العوامل المحددة للبناء الضوئي", subject: "الأحياء", description: "قارن أثر الضوء وثاني أكسيد الكربون في معدل البناء الضوئي.", component: BiologyPhotosynthesis },
+  "biology-26": { title: "اتزان هاردي واينبرج", subject: "الأحياء", description: "احسب تكرارات الأنماط الجينية من تكرار الأليلات.", component: BiologyHardyWeinberg },
+  "biology-27": { title: "تكرار الطفرات الوراثية", subject: "الأحياء", description: "استكشف تغير تكرار أليل عبر أجيال افتراضية.", component: BiologyMutation },
   "biology-1": { title: "الانتشار", subject: "الأحياء", description: "تعرف على انتقال الجزيئات بين مناطق التركيز المختلفة.", component: DiffusionSimulation },
   "biology-2": { title: "الخاصية الأسموزية", subject: "الأحياء", description: "استكشف حركة الماء عبر الغشاء شبه المنفذ.", component: OsmosisSimulation },
   "biology-3": { title: "الانقسام الميتوزي", subject: "الأحياء", description: "تعرف على مراحل انقسام الخلية.", component: CellDivisionSimulation },
@@ -198,6 +214,11 @@ const experiments: Record<string, Experiment> = {
   "biology-20": { title: "دورة النيتروجين", subject: "الأحياء", description: "مقارنة تثبيت النيتروجين وامتصاص النبات.", component: BiologyNitrogen },
   "biology-21": { title: "الوراثة الثنائية", subject: "الأحياء", description: "احتمال اجتماع صفتين سائدتين مستقلتين.", component: BiologyDihybrid },
   "biology-22": { title: "تثبيط نشاط الإنزيم", subject: "الأحياء", description: "أثر تركيز الركيزة والمثبط في سرعة التفاعل.", component: BiologyInhibition },
+  "anatomy-22": { title: "انقباض العضلة الهيكلية", subject: "التشريح", description: "قارن القوة العضلية مع عدد الوحدات الحركية النشطة.", component: AnatomyMuscle },
+  "anatomy-23": { title: "تبادل الغازات في الحويصلات", subject: "التشريح", description: "أثر فرق الضغط ومساحة التبادل في انتقال الغاز.", component: AnatomyGasExchange },
+  "anatomy-24": { title: "الدورة الدموية الكبرى والصغرى", subject: "التشريح", description: "قارن التدفق ومقاومة المسار في نموذج الدورة الدموية.", component: AnatomyCirculation },
+  "anatomy-25": { title: "التنظيم الأسموزي في الكلية", subject: "التشريح", description: "احسب الماء المتبقي بعد إعادة الامتصاص.", component: AnatomyOsmoregulation },
+  "anatomy-26": { title: "إعادة تشكيل العظام", subject: "التشريح", description: "وازن نشاط الخلايا البانية والناقضة للعظم.", component: AnatomyBone },
   "anatomy-17": { title: "دورة القلب", subject: "التشريح", description: "مقارنة زمن الدورة والانقباض مع تغير معدل القلب.", component: AnatomyCardiac },
   "anatomy-18": { title: "التهوية الرئوية", subject: "التشريح", description: "حساب التهوية الدقيقة من حجم النفس ومعدل التنفس.", component: AnatomyVentilation },
   "anatomy-19": { title: "الروافع العضلية", subject: "التشريح", description: "حساب عزم القوة حول مفصل افتراضي.", component: AnatomyLever },

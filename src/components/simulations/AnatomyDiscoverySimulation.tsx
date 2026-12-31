@@ -16,7 +16,7 @@ const defs:Record<Mode,{title:string;intro:string;a:string;b:string;formula:stri
 };
 export default function AnatomyDiscoverySimulation({mode}:{mode:Mode}){
  const d=defs[mode];const [a,setA]=useState(mode==="reflex"?50:mode==="vision"?50:50);const [b,setB]=useState(50);
- const ranges=useMemo(()=>mode==="reflex"?{amin:1,amax:120,bmin:1,bmax:100}:mode==="vision"?{amin:10,amax:500,bmin:5,bmax:100}:mode==="joint"?{amin:10,amax:500,bmin:1,bmax:50}:mode==="nephron"?{amin:5,amax:80,bmin:10,bmax:100}:mode==="blood"?{amin:100,amax:600,bmin:30,bmax:80}:mode==="synapse"||mode==="endocrine"||mode==="temperature"||mode==="skin"?{amin:0,amax:100,bmin:0,bmax:100}:mode==="hearing"?{amin:20,amax:20000,bmin:0,bmax:100}:{amin:1,amax:100,bmin:1,bmax:100},[mode]);
+ const ranges=useMemo(()=>mode==="reflex"?{amin:1,amax:120,bmin:1,bmax:100}:mode==="vision"?{amin:10,amax:500,bmin:5,bmax:100}:mode==="joint"?{amin:10,amax:500,bmin:1,bmax:50}:mode==="nephron"?{amin:5,amax:80,bmin:10,bmax:100}:mode==="blood"?{amin:100,amax:250,bmin:30,bmax:80}:mode==="synapse"||mode==="endocrine"||mode==="temperature"||mode==="skin"?{amin:0,amax:100,bmin:0,bmax:100}:mode==="hearing"?{amin:20,amax:20000,bmin:0,bmax:100}:{amin:1,amax:100,bmin:1,bmax:100},[mode]);
  const result=useMemo(()=>{
   switch(mode){
    case "nephron":return [{label:"مؤشر الترشيح",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"النفاذية",value:String(b),unit:"%"}];

@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-type Lab = { title: string; subtitle: string; href: string; experimentId?: string; color: string; position: [number, number, number] };
+type Lab = { title: string; subtitle: string; href: string; experimentId?: string; experimentCount?: number; subjectKey?: string; color: string; position: [number, number, number] };
 
 const labs: Lab[] = [
-  { title: "معمل الكيمياء", subtitle: "التفاعلات والجزيئات", href: "/labs/chemistry", experimentId: "chemistry-1", color: "#10b981", position: [-7, 0, -5] },
-  { title: "معمل الفيزياء", subtitle: "الحركة والطاقة والضوء", href: "/labs/physics", experimentId: "physics-1", color: "#86efac", position: [-2.5, 0, -10] },
-  { title: "معمل الأحياء", subtitle: "الخلية والوراثة", href: "/labs/biology", experimentId: "biology-1", color: "#10b981", position: [3, 0, -10] },
-  { title: "معمل التشريح", subtitle: "أجهزة جسم الإنسان", href: "/labs/anatomy", experimentId: "anatomy-1", color: "#a7f3d0", position: [7, 0, -5] },
+  { title: "معمل الكيمياء", subtitle: "التفاعلات والجزيئات", href: "/labs/chemistry", experimentId: "chemistry-1", experimentCount: 31, subjectKey: "chemistry", color: "#10b981", position: [-7, 0, -5] },
+  { title: "معمل الفيزياء", subtitle: "الحركة والطاقة والضوء", href: "/labs/physics", experimentId: "physics-1", experimentCount: 31, subjectKey: "physics", color: "#86efac", position: [-2.5, 0, -10] },
+  { title: "معمل الأحياء", subtitle: "الخلية والوراثة", href: "/labs/biology", experimentId: "biology-1", experimentCount: 32, subjectKey: "biology", color: "#10b981", position: [3, 0, -10] },
+  { title: "معمل التشريح", subtitle: "أجهزة جسم الإنسان", href: "/labs/anatomy", experimentId: "anatomy-1", experimentCount: 31, subjectKey: "anatomy", color: "#a7f3d0", position: [7, 0, -5] },
   { title: "معمل العلوم", subtitle: "الأرض والفضاء", href: "/labs/general-science", color: "#6ee7b7", position: [7, 0, 3] },
   { title: "استوديو النماذج 3D", subtitle: "استكشاف المجسمات", href: "/labs/models-3d", color: "#059669", position: [-7, 0, 3] },
 ];
@@ -329,7 +329,7 @@ export default function GameLabWorld() {
   const [nearby, setNearby] = useState<Lab | null>(null);
   const [help, setHelp] = useState(true);
   const enter = useCallback((lab: Lab) => router.push(lab.href), [router]);
-  const startExperiment = useCallback((lab: Lab) => router.push(`/experiments/${lab.experimentId}`), [router]);
+  const startExperiment = useCallback((lab: Lab, number: number) => { if (lab.subjectKey) router.push(`/experiments/${lab.subjectKey}-${number}`); }, [router]);
   const move = (key: string, pressed: boolean) => {
     const eventName = pressed ? "keydown" : "keyup";
     window.dispatchEvent(new KeyboardEvent(eventName, { key }));
@@ -356,7 +356,7 @@ export default function GameLabWorld() {
         <button onPointerDown={() => move("s", true)} onPointerUp={() => move("s", false)} onPointerCancel={() => move("s", false)} onPointerLeave={() => move("s", false)} className="h-12 w-12 rounded-xl bg-emerald-950/80 text-xl">↓</button>
         <button onPointerDown={() => move("d", true)} onPointerUp={() => move("d", false)} onPointerCancel={() => move("d", false)} onPointerLeave={() => move("d", false)} className="h-12 w-12 rounded-xl bg-emerald-950/80 text-xl">→</button>
       </div>
-      {nearby && <div className="absolute bottom-4 right-4 rounded-2xl border border-emerald-300/40 bg-emerald-950/90 px-4 py-3 shadow-xl"><div className="text-xs text-emerald-200">أنت بالقرب من</div><div className="font-black">{nearby.title}</div><div className="mt-2 flex flex-wrap gap-2">{nearby.experimentId && <button onClick={() => startExperiment(nearby)} className="rounded-lg bg-emerald-300 px-3 py-2 text-sm font-black text-emerald-950">ابدأ تجربة مباشرة</button>}<button onClick={() => enter(nearby)} className="rounded-lg border border-white/20 px-3 py-2 text-sm font-bold text-white">استكشف المعمل</button></div></div>}
+      {nearby && <div className="absolute bottom-4 right-4 max-h-[52%] w-[min(390px,calc(100%-1.5rem))] overflow-hidden rounded-2xl border border-emerald-300/40 bg-emerald-950/95 p-4 shadow-2xl"><div className="flex items-center justify-between gap-2"><div><div className="text-xs text-emerald-200">أنت بالقرب من محطة</div><div className="font-black">{nearby.title}</div></div><button onClick={() => enter(nearby)} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-bold text-white">استكشف المعمل</button></div>{nearby.subjectKey && nearby.experimentCount ? <><p className="mt-3 text-xs leading-5 text-emerald-100/80">اختار أي تجربة من محطات هذا المعمل وابدأ المحاكاة مباشرة.</p><div className="mt-3 grid max-h-48 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">{Array.from({ length: nearby.experimentCount }, (_, index) => index + 1).map(number => <button key={`${nearby.subjectKey}-${number}`} onClick={() => startExperiment(nearby, number)} className="rounded-lg border border-emerald-300/20 bg-emerald-800/70 px-2 py-2 text-xs font-bold text-emerald-50 hover:bg-emerald-600">تجربة {number}</button>)}</div></> : <p className="mt-3 text-xs text-emerald-100/80">المعمل للاستكشاف والنماذج التفاعلية.</p>}</div>}
     </section>
     <footer className="mx-auto max-w-5xl px-4 py-6 text-center text-xs leading-6 text-slate-400">استكشف المعامل، اقترب من بوابة المادة، ثم ادخل لتبدأ التجربة. التجارب التفاعلية تُفتح داخل كل معمل.</footer>
   </main>;

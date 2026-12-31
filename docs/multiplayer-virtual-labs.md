@@ -33,3 +33,20 @@ Other curriculum subjects should map to the appropriate lab and have their own e
 
 ## Deployment
 Apply migration `202612310004_multiplayer_virtual_labs.sql` after the existing migrations. The SQL establishes secure room allocation and private channel authorization; the Next.js client still needs to connect the game world and each experiment to these RPCs and Realtime events.
+
+
+## Visual quality target
+- The art direction target is a polished, game-like 3D science lab: cohesive environment geometry, detailed equipment, physically plausible materials, baked/real-time lighting where affordable, soft shadows, ambient occlusion where supported, and readable interaction cues.
+- Reference images are a visual target, not a guarantee of pixel-identical output. Build original assets and layouts that match the intended quality level without copying proprietary game assets.
+- Provide adaptive quality tiers for mobile, tablet, and desktop. Preserve readable interfaces and stable frame rate before enabling expensive effects.
+- Replace placeholder primitive geometry in the current world hub with designed environment assets, detailed avatar rigs, animation states, collision boundaries, and accessible movement controls.
+
+## Instructor demonstration display
+- Every experiment room should contain a large in-world interactive display, positioned as a physical screen on a lab wall or demonstration station.
+- Students can approach and activate the display; an accessible UI opens the teacher's lesson video in a large player without leaving the shared room.
+- The video should be selected/managed by the teacher for that specific course/experiment, with title, short description, captions where available, and playback controls.
+- The teacher video is explanatory support; it must not replace the interactive experiment. Students can pause/close the screen and continue manipulating the simulation.
+- In multiplayer rooms, each student's screen playback is personal by default so one student's pause/seek does not disrupt the others. A teacher-led synchronized playback mode can be a later explicit option.
+- Do not invent video URLs or show unrelated placeholder videos. If no teacher video is assigned, show a clear "شرح المدرس لم يُضف بعد" state and keep the simulation available.
+- Video access must follow the same course entitlement rules as the lesson/course. Do not expose private storage URLs or paid content to unauthorized users.
+- Store video metadata against the experiment/course (provider or storage asset ID, title, captions, visibility); use a supported player/embed strategy and validate allowed providers/URLs.

@@ -322,7 +322,7 @@ export default function HomePage() {
         <div className="edu-container edu-footer-inner">
           <Link href="/" className="edu-brand"><img src="/edulab-mark.svg" alt="" /><span><b style={{ color: "#fff" }}>EduLab</b><small>تعلّم .. جرّب .. تفوّق</small></span></Link>
           <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-            <Link href="/courses">الكورسات</Link><Link href="/teachers">المدرسون</Link><Link href="/practice">الاختبارات</Link><Link href="/labs">المعامل</Link>
+            <Link href="/courses">الكورسات</Link><Link href="/teachers">المدرسون</Link><Link href="/practice">الاختبارات</Link><Link href="/labs">المعامل</Link><Link href="/staff/login">دخول المالك والإدارة</Link>
           </div>
           <small>© {new Date().getFullYear()} EduLab</small>
         </div>

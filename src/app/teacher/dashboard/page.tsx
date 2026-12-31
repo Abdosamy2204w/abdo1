@@ -170,6 +170,17 @@ export default function TeacherDashboardPage() {
     setBusy(false);
   }
 
+  function exportQuestionBank() {
+    const rows = [["الاختبار", "السؤال"], ...questionBank.map((question) => [question.quizzes?.title ?? "", question.prompt])];
+    const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "question-bank.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   function exportQuizAnalytics() {
     const rows = [["الاختبار", "عدد المحاولات", "متوسط الدرجات", "نسبة الاجتياز"]];
     quizPerformance.forEach((quiz) => rows.push([quiz.title, String(quiz.attempts), String(quiz.average) + "%", String(quiz.passRate) + "%"]));
@@ -226,7 +237,7 @@ export default function TeacherDashboardPage() {
     <div className="mx-auto max-w-7xl space-y-8 px-5 py-10">
       <div><p className="font-black text-teal-700">مساحة إدارة المحتوى</p><h1 className="mt-2 text-3xl font-black">لوحة تحكم المدرس</h1><p className="mt-2 text-slate-500">أنشئ كورساتك، نظم الدروس، اربط الاختبارات بالفيديوهات، وتابع الأسئلة.</p></div>
       {error && <Alert text={error} kind="error" />}{message && <Alert text={message} kind="success" />}
-      <section className="grid gap-5 md:grid-cols-3"><Metric label="كورساتك" value={courses.length}/><Metric label="الوحدات في الكورس المحدد" value={sections.length}/><Metric label="الاختبارات" value={quizzes.length}/></section>
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><Metric label="كورساتك" value={courses.length}/><Metric label="الوحدات في الكورس المحدد" value={sections.length}/><Metric label="الاختبارات" value={quizzes.length}/><Metric label="أسئلة بنك الكورس" value={questionBank.length}/></section>
       <div className="grid gap-7 lg:grid-cols-[1fr_1fr]">
         <Panel title="إنشاء كورس جديد">
           <form onSubmit={createCourse} className="space-y-3"><Field label="اسم الكورس"><input required value={courseForm.title} onChange={e=>setCourseForm({...courseForm,title:e.target.value})} className="input" placeholder="مثال: أساسيات العلوم"/></Field><Field label="المادة"><input required value={courseForm.subject} onChange={e=>setCourseForm({...courseForm,subject:e.target.value})} className="input" placeholder="علوم / فيزياء / كيمياء"/></Field><Field label="الصف الدراسي"><select className="input" value={courseForm.grade_level} onChange={e=>setCourseForm({...courseForm,grade_level:e.target.value})}>{GRADE_OPTIONS.map(g=><option key={g.value} value={g.value}>{g.label}</option>)}</select></Field><Field label="وصف الكورس"><textarea value={courseForm.description} onChange={e=>setCourseForm({...courseForm,description:e.target.value})} className="input min-h-24" /></Field><Field label="سعر الكورس بالجنيه (0 مجاني)"><input type="number" min="0" step="0.01" required className="input" value={courseForm.price} onChange={e=>setCourseForm({...courseForm,price:e.target.value})}/></Field><Field label="صورة غلاف الكورس"><input type="file" accept="image/png,image/jpeg,image/webp" className="input" onChange={e=>setCourseCoverFile(e.target.files?.[0]??null)}/><span className="mt-1 block text-xs text-slate-500">PNG أو JPG أو WebP، حتى 5 ميجابايت.</span></Field><button disabled={busy} className="primary-button w-full">إنشاء الكورس</button></form>
@@ -249,6 +260,7 @@ export default function TeacherDashboardPage() {
           {quizPerformance.length === 0 ? <p className="text-sm text-slate-500">أنشئ اختبارًا لعرض إحصائياته هنا.</p> : <div className="space-y-3">{quizPerformance.map((quiz)=><article key={quiz.id} className="rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><b>{quiz.title}</b><span className="text-xs text-slate-500">{quiz.attempts} محاولة</span></div><div className="mt-3 grid grid-cols-2 gap-3"><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">متوسط الدرجات</p><p className="mt-1 text-xl font-black">{quiz.average}%</p></div><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">نسبة الاجتياز</p><p className="mt-1 text-xl font-black">{quiz.passRate}%</p></div></div></article>)}</div>}
         </Panel>
         <Panel title="بنك أسئلة الكورس">
+          {questionBank.length > 0 && <button type="button" onClick={exportQuestionBank} className="mb-3 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-teal-700">تصدير بنك الأسئلة CSV ↓</button>}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-slate-500">كل الأسئلة المضافة لاختبارات الكورس المحدد.</p><span className="rounded-lg bg-teal-50 px-3 py-1 text-sm font-black text-teal-800">{questionBank.length} سؤال</span></div>
           <input value={questionSearch} onChange={(event)=>setQuestionSearch(event.target.value)} placeholder="ابحث في أسئلة الكورس..." className="mb-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"/>
           {questionBank.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">لم تتم إضافة أسئلة لهذا الكورس بعد.</p> : <div className="max-h-[460px] space-y-2 overflow-y-auto">{questionBank.filter((question)=>(question.prompt+" "+(question.quizzes?.title??"")).toLowerCase().includes(questionSearch.toLowerCase())).map((question,index)=><article key={question.id} className="rounded-xl border border-slate-100 p-3"><p className="text-xs font-bold text-teal-700">{question.quizzes?.title ?? "اختبار"}</p>{editingQuestionId===question.id ? <div className="mt-2 space-y-2"><textarea value={editingPrompt} onChange={(event)=>setEditingPrompt(event.target.value)} className="input min-h-20"/><div className="flex gap-2"><button type="button" disabled={busy||!editingPrompt.trim()} onClick={()=>void saveBankQuestionEdit(question)} className="primary-button">حفظ التعديل</button><button type="button" onClick={()=>setEditingQuestionId("")} className="secondary-button">إلغاء</button></div></div> : <><p className="mt-1 text-sm font-bold">{index+1}. {question.prompt}</p><div className="mt-3 flex gap-2"><button type="button" disabled={busy} onClick={()=>{setEditingQuestionId(question.id);setEditingPrompt(question.prompt);}} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">تعديل السؤال</button><button type="button" disabled={busy} onClick={()=>void deleteBankQuestion(question)} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50">حذف</button></div></>}</article>)}</div>}

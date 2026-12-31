@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type Mode = "enzyme" | "inheritance" | "selection" | "ecosystem" | "transpiration" | "population" | "respiration" | "immunity" | "foodweb" | "homeostasis" | "succession" | "biodiversity" | "nitrogen" | "dihybrid" | "inhibition";
+type Mode = "enzyme" | "inheritance" | "selection" | "ecosystem" | "transpiration" | "population" | "respiration" | "immunity" | "foodweb" | "homeostasis" | "succession" | "biodiversity" | "nitrogen" | "dihybrid" | "inhibition" | "pyramid" | "bacterial" | "photosynthesis" | "hardy-weinberg" | "mutation";
 const definitions:Record<Mode,{title:string;intro:string;a:string;amin:number;amax:number;b:string;bmin:number;bmax:number;formula:string}> = {
  enzyme:{title:"نشاط الإنزيمات",intro:"استكشف أثر درجة الحرارة ودرجة الحموضة في النشاط النسبي لإنزيم افتراضي، مع وجود قيمة مثلى لكل عامل.",a:"درجة الحرارة °C",amin:0,amax:80,b:"الرقم الهيدروجيني",bmin:1,bmax:14,formula:"النشاط النسبي يتناقص كلما ابتعدت الظروف عن القيم المثلى"},
  inheritance:{title:"الوراثة ومربع بانيت",intro:"غيّر احتمال انتقال الأليل السائد من كل والد، وشاهد النسب المتوقعة للأنماط الجينية في نموذج مبسط.",a:"احتمال الأليل السائد من الوالد الأول %",amin:0,amax:100,b:"احتمال الأليل السائد من الوالد الثاني %",bmin:0,bmax:100,formula:"احتمالات النسل تُحسب بضرب احتمالات انتقال الأليلات"},
@@ -13,12 +13,17 @@ const definitions:Record<Mode,{title:string;intro:string;a:string;amin:number;am
  respiration:{title:"معدل التنفس الخلوي",intro:"قارن مؤشر إنتاج الطاقة عند تغيير توفر الجلوكوز والأكسجين في نموذج مبسط.",a:"توفر الجلوكوز %",amin:0,amax:100,b:"توفر الأكسجين %",bmin:0,bmax:100,formula:"مؤشر إنتاج الطاقة يعتمد على توفر الركائز والظروف"},
  immunity:{title:"الاستجابة المناعية",intro:"استكشف كيف يؤثر مستوى التعرف المناعي وذاكرة المناعة في سرعة الاستجابة الافتراضية.",a:"كفاءة التعرف %",amin:0,amax:100,b:"ذاكرة مناعية %",bmin:0,bmax:100,formula:"مؤشر الاستجابة يجمع التعرف المناعي والذاكرة"},
  foodweb:{title:"الشبكة الغذائية",intro:"غيّر وفرة المنتجين والضغط على المستهلكين لملاحظة أثرهما في الطاقة المتاحة للمستويات الغذائية.",a:"وفرة المنتجين %",amin:0,amax:100,b:"انتقال الطاقة %",bmin:1,bmax:30,formula:"الطاقة المتاحة للمستوى التالي ≈ الطاقة × كفاءة الانتقال"},
- homeostasis:{title:"الاتزان الداخلي",intro:"غيّر شدة المؤثر وكفاءة آلية التنظيم لملاحظة مقدار الانحراف المتبقي عن القيمة المرجعية.",a:"شدة المؤثر %",amin:0,amax:100,b:"كفاءة التنظيم %",bmin:0,bmax:100,formula:"الانحراف المتبقي = المؤثر × (1 − كفاءة التنظيم)"}
+ homeostasis:{title:"الاتزان الداخلي",intro:"غيّر شدة المؤثر وكفاءة آلية التنظيم لملاحظة مقدار الانحراف المتبقي عن القيمة المرجعية.",a:"شدة المؤثر %",amin:0,amax:100,b:"كفاءة التنظيم %",bmin:0,bmax:100,formula:"الانحراف المتبقي = المؤثر × (1 − كفاءة التنظيم)"},
  succession:{title:"التعاقب البيئي",intro:"غيّر معدل استعمار الأنواع ومعدل الاضطراب لمتابعة مؤشر تعافي مجتمع بيئي عبر مراحل افتراضية.",a:"معدل الاستعمار %",amin:0,amax:100,b:"شدة الاضطراب %",bmin:0,bmax:100,formula:"مؤشر التعافي = الاستعمار × (1 − الاضطراب)"},
  biodiversity:{title:"قياس التنوع الحيوي",intro:"قارن وفرة الأنواع وتوازن توزيع الأفراد بينها باستخدام مؤشر تنوع مبسط.",a:"عدد الأنواع",amin:1,amax:30,b:"انتظام التوزيع %",bmin:1,bmax:100,formula:"مؤشر التنوع التعليمي يرتفع بزيادة عدد الأنواع وانتظام التوزيع"},
  nitrogen:{title:"دورة النيتروجين",intro:"استكشف أثر نشاط البكتيريا المثبتة ومعدل امتصاص النبات في مخزون النيتروجين المتاح.",a:"نشاط التثبيت البكتيري %",amin:0,amax:100,b:"امتصاص النبات %",bmin:0,bmax:100,formula:"صافي الإضافة النسبية = التثبيت × (1 − الامتصاص)"},
  dihybrid:{title:"الوراثة الثنائية",intro:"غيّر احتمال انتقال الأليل السائد في موضعين وراثيين مستقلين، واحسب احتمال ظهور الصفتين السائدتين معاً.",a:"احتمال الأليل السائد للصفة الأولى %",amin:0,amax:100,b:"احتمال الأليل السائد للصفة الثانية %",bmin:0,bmax:100,formula:"احتمال اجتماع الصفتين السائدتين = p × q"},
- inhibition:{title:"تثبيط نشاط الإنزيم",intro:"قارن أثر تركيز الركيزة وتركيز المثبط في سرعة تفاعل إنزيمي افتراضي وفق نموذج مبسط للتثبيط التنافسي.",a:"تركيز الركيزة النسبي %",amin:1,amax:100,b:"تركيز المثبط النسبي %",bmin:0,bmax:100,formula:"السرعة النسبية تقل مع المثبط وتزداد بزيادة الركيزة"}
+ inhibition:{title:"تثبيط نشاط الإنزيم",intro:"قارن أثر تركيز الركيزة وتركيز المثبط في سرعة تفاعل إنزيمي افتراضي وفق نموذج مبسط للتثبيط التنافسي.",a:"تركيز الركيزة النسبي %",amin:1,amax:100,b:"تركيز المثبط النسبي %",bmin:0,bmax:100,formula:"السرعة النسبية تقل مع المثبط وتزداد بزيادة الركيزة"},
+ pyramid:{title:"هرم الطاقة البيئي",intro:"غيّر الطاقة عند قاعدة الهرم وكفاءة انتقال الطاقة لمقارنة الطاقة المتاحة في مستويات غذائية متتابعة.",a:"طاقة المنتجين",amin:100,amax:10000,b:"كفاءة الانتقال %",bmin:1,bmax:30,formula:"طاقة المستوى التالي = طاقة المستوى السابق × كفاءة الانتقال"},
+ bacterial:{title:"نمو جماعة بكتيرية",intro:"استخدم نموذج نمو أسي مبسط لمقارنة أثر معدل الانقسام والزمن في حجم جماعة افتراضية.",a:"معدل النمو لكل ساعة %",amin:1,amax:100,b:"الزمن بالساعات",bmin:1,bmax:24,formula:"N(t) = N₀ × (1 + r)^t"},
+ photosynthesis:{title:"العوامل المحددة للبناء الضوئي",intro:"غيّر شدة الضوء وتركيز ثاني أكسيد الكربون لمقارنة معدل البناء الضوئي النسبي وفق نموذج العامل المحدد.",a:"شدة الضوء %",amin:0,amax:100,b:"ثاني أكسيد الكربون %",bmin:0,bmax:100,formula:"المعدل النسبي يتحدد بالعامل الأقل توافراً في النموذج"},
+ "hardy-weinberg":{title:"اتزان هاردي واينبرج",intro:"غيّر تكرار الأليل السائد p واحسب تكرارات الأنماط الجينية المتوقعة في مجتمع مثالي.",a:"تكرار الأليل p %",amin:0,amax:100,b:"حجم العينة الافتراضي",bmin:100, bmax:10000,formula:"p² + 2pq + q² = 1"},
+ mutation:{title:"تكرار الطفرات الوراثية",intro:"استكشف أثر معدل حدوث طفرة وعدد الأجيال في تغير تكرار أليل افتراضي بنموذج مبسط.",a:"معدل الطفرة لكل جيل %",amin:0,amax:10,b:"عدد الأجيال",bmin:1,bmax:100,formula:"التغير التراكمي التقريبي يعتمد على معدل الطفرة وعدد الأجيال"}
 };
 export default function BiologyDiscoverySimulation({mode}:{mode:Mode}) {
  const d=definitions[mode];const [a,setA]=useState(Math.round((d.amin+d.amax)/2));const [b,setB]=useState(Math.round((d.bmin+d.bmax)/2));
@@ -39,6 +44,11 @@ export default function BiologyDiscoverySimulation({mode}:{mode:Mode}) {
    case "nitrogen":return [{label:"صافي الإضافة النسبية",value:(a*(1-b/100)).toFixed(1),unit:"وحدة نسبية"},{label:"النيتروجين الممتص",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"}];
    case "dihybrid":return [{label:"احتمال اجتماع الصفتين السائدتين",value:(a*b/100).toFixed(1),unit:"%"},{label:"احتمال ظهور صفة سائدة واحدة على الأقل",value:(100-(100-a)*(100-b)/100).toFixed(1),unit:"%"}];
    case "inhibition":return [{label:"سرعة التفاعل النسبية",value:(100*a/(a+25)/(1+b/100)).toFixed(1),unit:"وحدة نسبية"},{label:"أثر المثبط",value:String(b),unit:"%"}];
+   case "pyramid":return [{label:"طاقة المستهلك الأول",value:(a*b/100).toFixed(1),unit:"وحدة طاقة"},{label:"طاقة المستهلك الثالث",value:(a*Math.pow(b/100,3)).toFixed(2),unit:"وحدة طاقة"}];
+   case "bacterial":return [{label:"حجم الجماعة بعد الزمن المحدد",value:(100*Math.pow(1+a/100,b)).toExponential(2),unit:"خلية افتراضية"},{label:"عدد مرات التضاعف التقريبي",value:(b*Math.log2(1+a/100)).toFixed(2),unit:"تضاعف"}];
+   case "photosynthesis":return [{label:"معدل البناء الضوئي النسبي",value:Math.min(a,b).toFixed(1),unit:"% من الحد الأعلى"},{label:"العامل المحدد",value:a===b?"كلاهما متساوي":a<b?"شدة الضوء":"ثاني أكسيد الكربون",unit:""}];
+   case "hardy-weinberg":{const p=a/100,q=1-p;return [{label:"النمط السائد متماثل الزيجوت p²",value:(p*p*100).toFixed(2),unit:"%"},{label:"النمط غير متماثل الزيجوت 2pq",value:(2*p*q*100).toFixed(2),unit:"%"},{label:"النمط المتنحي متماثل الزيجوت q²",value:(q*q*100).toFixed(2),unit:"%"}];}
+   case "mutation":return [{label:"التغير التراكمي التقريبي",value:(100*(1-Math.pow(1-a/100,b))).toFixed(2),unit:"%"},{label:"عدد الأجيال",value:String(b),unit:"جيل"}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

@@ -233,7 +233,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
       const direction = new THREE.Vector3(x, 0, z).normalize();
       facing.current = Math.atan2(direction.x, direction.z);
       playerPosition.current.x = THREE.MathUtils.clamp(playerPosition.current.x + direction.x * delta * 5, -10, 10);
-      playerPosition.current.z = THREE.MathUtils.clamp(playerPosition.current.z + direction.z * delta * 5, -1, 9);
+      playerPosition.current.z = THREE.MathUtils.clamp(playerPosition.current.z + direction.z * delta * 5, -10.5, 8.8);
     }
     const cameraBehind = new THREE.Vector3(
       playerPosition.current.x - Math.sin(facing.current) * 8.5,

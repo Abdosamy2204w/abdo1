@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { getSupabaseBrowserClient, gradeLabel } from "@/lib/supabaseClient";
+
+export default function CoursePage(){
+ const {id}=useParams<{id:string}>(); const router=useRouter(); const supabase=getSupabaseBrowserClient();
+ const [course,setCourse]=useState<any>(null);const [sections,setSections]=useState<any[]>([]);const [teacher,setTeacher]=useState<any>(null);const [questions,setQuestions]=useState<any[]>([]);const [user,setUser]=useState<any>(null);const [questionTitle,setQuestionTitle]=useState("");const [questionBody,setQuestionBody]=useState("");const [replyDrafts,setReplyDrafts]=useState<Record<string,string>>({});const [error,setError]=useState("");const [message,setMessage]=useState("");
+ async function load(){
+  if(!supabase||!id)return;
+  const {data:{user:u}}=await supabase.auth.getUser();setUser(u);
+  const {data:c,error:e}=await supabase.from("courses").select("id,title,description,subject,grade_level,teacher_id").eq("id",id).single();
+  if(e||!c){setError(e?.message||"الكورس غير متاح");return;}setCourse(c);
+  const [s,p,t,q]=await Promise.all([
+   supabase.from("course_sections").select("id,title,position").eq("course_id",id).order("position"),
+   supabase.from("profiles").select("full_name").eq("id",c.teacher_id).maybeSingle(),
+   supabase.from("teacher_profiles").select("headline").eq("user_id",c.teacher_id).maybeSingle(),
+   supabase.from("discussion_questions").select("id,title,body,student_id,created_at,discussion_replies(id,body,author_id,created_at)").eq("course_id",id).order("created_at",{ascending:false})
+  ]);
+  if(s.error)setError(s.error.message);else setSections(s.data??[]);
+  setTeacher({...p.data,...t.data,id:c.teacher_id});
+  if(q.error)setError(q.error.message);else setQuestions(q.data??[]);
+ }
+ useEffect(()=>{void load();},[id]);
+ async function ask(e:FormEvent){e.preventDefault();if(!supabase||!user){router.push("/login");return;}setError("");const {error:e2}=await supabase.from("discussion_questions").insert({course_id:id,student_id:user.id,title:questionTitle,body:questionBody});if(e2)setError(e2.message);else{setQuestionTitle("");setQuestionBody("");setMessage("تم نشر سؤالك.");await load();}}
+ async function reply(e:FormEvent,qid:string){e.preventDefault();if(!supabase||!user)return;const body=replyDrafts[qid]?.trim();if(!body)return;const {error:e2}=await supabase.from("discussion_replies").insert({question_id:qid,author_id:user.id,body});if(e2)setError(e2.message);else{setReplyDrafts({...replyDrafts,[qid]:""});setMessage("تم نشر الرد.");await load();}}
+ return <main dir="rtl" className="min-h-screen bg-slate-50"><header className="bg-[#0b1f3a] px-5 py-12 text-white"><div className="mx-auto max-w-6xl"><Link href="/" className="text-sm text-teal-200">الرئيسية ←</Link><p className="mt-8 font-bold text-teal-200">{course?.subject} · {course?gradeLabel(course.grade_level):""}</p><h1 className="mt-2 text-3xl font-black">{course?.title||"تحميل الكورس..."}</h1><p className="mt-4 max-w-3xl leading-8 text-slate-300">{course?.description}</p>{teacher?.id&&<Link href={`/teachers/${teacher.id}`} className="mt-5 inline-block font-bold text-teal-200">صفحة المدرس: {teacher.full_name||"المدرس"} ←</Link>}</div></header><div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 lg:grid-cols-[1.1fr_.9fr]"><section><h2 className="text-2xl font-black">محتوى الكورس</h2><div className="mt-5 space-y-4">{sections.map((section)=><article key={section.id} className="rounded-2xl border bg-white p-5"><h3 className="font-black">{section.title}</h3><SectionLessons sectionId={section.id}/></article>)}{!sections.length&&<p className="rounded-2xl bg-white p-5 text-slate-500">لم تتم إضافة وحدات بعد.</p>}</div></section><section><h2 className="text-2xl font-black">منتدى الأسئلة والنقاش</h2><form onSubmit={ask} className="mt-5 space-y-3 rounded-2xl border bg-white p-5"><h3 className="font-black">اسأل المدرس</h3><input required maxLength={140} className="input" value={questionTitle} onChange={e=>setQuestionTitle(e.target.value)} placeholder="عنوان السؤال"/><textarea required maxLength={4000} className="input min-h-28" value={questionBody} onChange={e=>setQuestionBody(e.target.value)} placeholder="اكتب سؤالك بالتفصيل"/><button className="primary-button w-full">نشر السؤال</button><p className="text-xs text-slate-400">الأسئلة والردود تظهر لجميع طلاب وزوار الكورس المنشور.</p></form>{message&&<p className="mt-3 text-sm text-emerald-700">{message}</p>}{error&&<p className="mt-3 text-sm text-rose-700">{error}</p>}<div className="mt-5 space-y-4">{questions.map(q=><article key={q.id} className="rounded-2xl border bg-white p-5"><h3 className="font-black">{q.title}</h3><p className="mt-2 whitespace-pre-wrap leading-7 text-slate-600">{q.body}</p><div className="mt-4 space-y-3 border-r-2 border-teal-100 pr-4">{(q.discussion_replies??[]).map((r:any)=><div key={r.id} className="rounded-xl bg-slate-50 p-3"><p className="text-xs font-black text-teal-700">{r.author_id===course?.teacher_id?"رد المدرس":"رد"}</p><p className="mt-1 leading-7">{r.body}</p></div>)}</div>{user?.id===course?.teacher_id&&<form onSubmit={e=>void reply(e,q.id)} className="mt-4 flex gap-2"><input className="input" value={replyDrafts[q.id]??""} onChange={e=>setReplyDrafts({...replyDrafts,[q.id]:e.target.value})} placeholder="اكتب رد المدرس"/><button className="primary-button">رد</button></form>}</article>)}{!questions.length&&<p className="rounded-2xl bg-white p-5 text-slate-500">لا توجد أسئلة بعد. ابدأ أول نقاش.</p>}</div></section></div></main>;
+}
+
+function SectionLessons({sectionId}:{sectionId:string}){
+ const supabase=getSupabaseBrowserClient();const [lessons,setLessons]=useState<any[]>([]);const [locked,setLocked]=useState<any[]>([]);
+ useEffect(()=>{if(!supabase)return;void(async()=>{const {data}=await supabase.from("lessons").select("id,title,description,unlock_quiz_id").eq("section_id",sectionId).order("position");setLessons(data??[]);})();},[sectionId]);
+ return <div className="mt-3 space-y-2">{lessons.map(l=><Link key={l.id} href={`/lessons/${l.id}`} className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-sm hover:bg-teal-50"><span>{l.title}</span><span className="text-teal-700">فتح الدرس ←</span></Link>)}</div>;
+}

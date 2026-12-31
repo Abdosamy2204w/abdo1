@@ -19,6 +19,9 @@ export default function TeacherDashboardPage() {
   const [sections, setSections] = useState<Section[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [questionBank, setQuestionBank] = useState<BankQuestion[]>([]);
+  const [questionSearch, setQuestionSearch] = useState("");
+  const [editingQuestionId, setEditingQuestionId] = useState("");
+  const [editingPrompt, setEditingPrompt] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -146,6 +149,20 @@ export default function TeacherDashboardPage() {
     });
     setQuestionForm({ quiz_id: "", prompt: "", options: ["", "", "", ""], correct: "0" });
   }
+  async function saveBankQuestionEdit(question: BankQuestion) {
+    if (!supabase || !editingPrompt.trim()) return;
+    setError(""); setMessage(""); setBusy(true);
+    const { error: updateError } = await supabase.from("quiz_questions").update({ prompt: editingPrompt.trim() }).eq("id", question.id);
+    if (updateError) setError(updateError.message);
+    else {
+      setMessage("تم تحديث نص السؤال.");
+      setEditingQuestionId("");
+      setEditingPrompt("");
+      await loadCourseItems(selectedCourse);
+    }
+    setBusy(false);
+  }
+
   async function deleteBankQuestion(question: BankQuestion) {
     if (!supabase || !window.confirm("هل تريد حذف السؤال واختياراته وإجابته الصحيحة؟")) return;
     setError(""); setMessage(""); setBusy(true);
@@ -204,7 +221,8 @@ export default function TeacherDashboardPage() {
         <Panel title="إضافة سؤال للاختبار"><form onSubmit={addQuestion} className="space-y-3"><Field label="الاختبار"><select required className="input" value={questionForm.quiz_id} onChange={e=>setQuestionForm({...questionForm,quiz_id:e.target.value})}><option value="">اختر اختبارًا</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><Field label="نص السؤال"><textarea required className="input min-h-20" value={questionForm.prompt} onChange={e=>setQuestionForm({...questionForm,prompt:e.target.value})}/></Field>{questionForm.options.map((value,index)=><Field key={index} label={`الاختيار ${index+1}`}><input className="input" value={value} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((v,i)=>i===index?e.target.value:v)})}/></Field>)}<Field label="رقم الإجابة الصحيحة"><select className="input" value={questionForm.correct} onChange={e=>setQuestionForm({...questionForm,correct:e.target.value})}>{questionForm.options.map((_,i)=><option key={i} value={i}>الاختيار {i+1}</option>)}</select></Field><button className="primary-button w-full">حفظ السؤال والإجابة</button></form></Panel>
         <Panel title="بنك أسئلة الكورس">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-slate-500">كل الأسئلة المضافة لاختبارات الكورس المحدد.</p><span className="rounded-lg bg-teal-50 px-3 py-1 text-sm font-black text-teal-800">{questionBank.length} سؤال</span></div>
-          {questionBank.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">لم تتم إضافة أسئلة لهذا الكورس بعد.</p> : <div className="max-h-[460px] space-y-2 overflow-y-auto">{questionBank.map((question,index)=><article key={question.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-slate-100 p-3"><div className="min-w-0 flex-1"><p className="text-xs font-bold text-teal-700">{question.quizzes?.title ?? "اختبار"}</p><p className="mt-1 text-sm font-bold">{index+1}. {question.prompt}</p></div><button type="button" disabled={busy} onClick={()=>void deleteBankQuestion(question)} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50">حذف</button></article>)}</div>}
+          <input value={questionSearch} onChange={(event)=>setQuestionSearch(event.target.value)} placeholder="ابحث في أسئلة الكورس..." className="mb-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"/>
+          {questionBank.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">لم تتم إضافة أسئلة لهذا الكورس بعد.</p> : <div className="max-h-[460px] space-y-2 overflow-y-auto">{questionBank.filter((question)=>(question.prompt+" "+(question.quizzes?.title??"")).toLowerCase().includes(questionSearch.toLowerCase())).map((question,index)=><article key={question.id} className="rounded-xl border border-slate-100 p-3"><p className="text-xs font-bold text-teal-700">{question.quizzes?.title ?? "اختبار"}</p>{editingQuestionId===question.id ? <div className="mt-2 space-y-2"><textarea value={editingPrompt} onChange={(event)=>setEditingPrompt(event.target.value)} className="input min-h-20"/><div className="flex gap-2"><button type="button" disabled={busy||!editingPrompt.trim()} onClick={()=>void saveBankQuestionEdit(question)} className="primary-button">حفظ التعديل</button><button type="button" onClick={()=>setEditingQuestionId("")} className="secondary-button">إلغاء</button></div></div> : <><p className="mt-1 text-sm font-bold">{index+1}. {question.prompt}</p><div className="mt-3 flex gap-2"><button type="button" disabled={busy} onClick={()=>{setEditingQuestionId(question.id);setEditingPrompt(question.prompt);}} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">تعديل السؤال</button><button type="button" disabled={busy} onClick={()=>void deleteBankQuestion(question)} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50">حذف</button></div></>}</article>)}</div>}
         </Panel>
       </div></>}
       <div className="flex flex-wrap gap-3"><Link href="/teacher/assignments" className="primary-button inline-flex">إدارة الواجبات وتصحيح تسليمات الطلاب ←</Link><Link href="/teacher/curriculum" className="secondary-button">توثيق تجارب المناهج</Link></div>

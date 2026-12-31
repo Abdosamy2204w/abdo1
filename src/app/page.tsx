@@ -206,7 +206,7 @@ marginTop: 10,
 {[
 ["👨‍⚕️", "الدكتور عبدالرحمن سامي"],
 ["👨‍⚕️", "الدكتور أحمد مجدي"],
-["👩‍💻", "الأستاذة منه سامي"],
+["👩‍💻", "منه سامي"],
 ].map(([icon, name]) => (
 <article className="card" key={name} style={{ textAlign: "center" }}>
 <div style={{ fontSize: 42 }}>{icon}</div>

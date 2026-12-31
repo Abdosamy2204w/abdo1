@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 
 import MotionSimulation from "@/components/simulations/MotionSimulation";
 import LiveExperimentLab from "@/components/simulations/LiveExperimentLab";
+import ExperimentVideo from "@/components/simulations/ExperimentVideo";
 import ElectricitySimulation from "@/components/simulations/ElectricitySimulation";
 import ForcesSimulation from "@/components/simulations/ForcesSimulation";
 import EnergySimulation from "@/components/simulations/EnergySimulation";
@@ -269,6 +270,8 @@ className="mb-5 inline-flex text-sm font-semibold text-teal-700 hover:text-teal-
 </header>
 
 <LiveExperimentLab id={id} />
+
+<ExperimentVideo id={id} />
 
 {Simulation ? (
 <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">

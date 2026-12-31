@@ -31,6 +31,7 @@ import DigestiveSystemSimulation from "@/components/simulations/DigestiveSystemS
 import MuscularSystemSimulation from "@/components/simulations/MuscularSystemSimulation";
 import SkeletalSystemSimulation from "@/components/simulations/SkeletalSystemSimulation";
 import PhysicsDiscoverySimulation from "@/components/simulations/PhysicsDiscoverySimulation";
+import ChemistryDiscoverySimulation from "@/components/simulations/ChemistryDiscoverySimulation";
 
 type Experiment = { title: string; subject: string; description: string; component: ComponentType };
 const PhysicsProjectile = () => <PhysicsDiscoverySimulation mode="projectile" />;
@@ -43,6 +44,16 @@ const PhysicsSpring = () => <PhysicsDiscoverySimulation mode="spring" />;
 const PhysicsHeat = () => <PhysicsDiscoverySimulation mode="heat" />;
 const PhysicsCircular = () => <PhysicsDiscoverySimulation mode="circular" />;
 const PhysicsPower = () => <PhysicsDiscoverySimulation mode="power" />;
+const ChemistryBoyle = () => <ChemistryDiscoverySimulation mode="boyle" />;
+const ChemistryCharles = () => <ChemistryDiscoverySimulation mode="charles" />;
+const ChemistryIdealGas = () => <ChemistryDiscoverySimulation mode="ideal-gas" />;
+const ChemistrySolubility = () => <ChemistryDiscoverySimulation mode="solubility" />;
+const ChemistryTitration = () => <ChemistryDiscoverySimulation mode="titration" />;
+const ChemistryStoichiometry = () => <ChemistryDiscoverySimulation mode="stoichiometry" />;
+const ChemistryActivation = () => <ChemistryDiscoverySimulation mode="activation" />;
+const ChemistryElectrochemistry = () => <ChemistryDiscoverySimulation mode="electrochemistry" />;
+const ChemistryMolarity = () => <ChemistryDiscoverySimulation mode="molarity" />;
+const ChemistryYield = () => <ChemistryDiscoverySimulation mode="yield" />;
 const experiments: Record<string, Experiment> = {
   "physics-1": { title: "محاكاة الحركة", subject: "الفيزياء", description: "استكشف العلاقة بين السرعة والزمن والمسافة.", component: MotionSimulation },
   "physics-2": { title: "القوى والاحتكاك", subject: "الفيزياء", description: "استكشف تأثير القوة والكتلة والاحتكاك.", component: ForcesSimulation },
@@ -69,6 +80,16 @@ const experiments: Record<string, Experiment> = {
   "chemistry-7": { title: "وزن المعادلات الكيميائية", subject: "الكيمياء", description: "تدرب على موازنة المعادلات الكيميائية.", component: ChemicalEquationSimulation },
   "chemistry-8": { title: "سرعة التفاعلات", subject: "الكيمياء", description: "اكتشف العوامل المؤثرة في سرعة التفاعل.", component: ReactionRateSimulation },
   "chemistry-9": { title: "الجدول الدوري", subject: "الكيمياء", description: "استكشف العناصر وبعض خصائصها.", component: PeriodicTableSimulation },
+  "chemistry-10": { title: "قانون بويل للغازات", subject: "الكيمياء", description: "استكشف العلاقة العكسية بين ضغط الغاز وحجمه عند ثبوت الحرارة.", component: ChemistryBoyle },
+  "chemistry-11": { title: "قانون شارل", subject: "الكيمياء", description: "ادرس تغير حجم الغاز مع درجة الحرارة المطلقة عند ثبوت الضغط.", component: ChemistryCharles },
+  "chemistry-12": { title: "قانون الغاز المثالي", subject: "الكيمياء", description: "غيّر الضغط والحرارة واحسب حجم مول من الغاز المثالي.", component: ChemistryIdealGas },
+  "chemistry-13": { title: "ذوبانية المواد", subject: "الكيمياء", description: "استكشف أثر الحرارة وكتلة الماء في كمية المذاب.", component: ChemistrySolubility },
+  "chemistry-14": { title: "المعايرة الحمضية القاعدية الافتراضية", subject: "الكيمياء", description: "تابع المولات المضافة وافهم نقطة التكافؤ في نموذج افتراضي.", component: ChemistryTitration },
+  "chemistry-15": { title: "الحسابات الستوكيومترية", subject: "الكيمياء", description: "احسب كمية الناتج من كمية المتفاعل والنسبة المولية.", component: ChemistryStoichiometry },
+  "chemistry-16": { title: "طاقة التنشيط", subject: "الكيمياء", description: "استكشف أثر طاقة التنشيط ودرجة الحرارة في سرعة التفاعل.", component: ChemistryActivation },
+  "chemistry-17": { title: "الخلية الجلفانية", subject: "الكيمياء", description: "احسب فرق الجهد القياسي لنصفي خلية افتراضيين.", component: ChemistryElectrochemistry },
+  "chemistry-18": { title: "تركيز المحاليل المولاري", subject: "الكيمياء", description: "غيّر كمية المذاب وحجم المحلول واحسب المولارية.", component: ChemistryMolarity },
+  "chemistry-19": { title: "النسبة المئوية للمردود", subject: "الكيمياء", description: "قارن الناتج الفعلي بالنظري واحسب كفاءة التفاعل.", component: ChemistryYield },
   "biology-1": { title: "الانتشار", subject: "الأحياء", description: "تعرف على انتقال الجزيئات بين مناطق التركيز المختلفة.", component: DiffusionSimulation },
   "biology-2": { title: "الخاصية الأسموزية", subject: "الأحياء", description: "استكشف حركة الماء عبر الغشاء شبه المنفذ.", component: OsmosisSimulation },
   "biology-3": { title: "الانقسام الميتوزي", subject: "الأحياء", description: "تعرف على مراحل انقسام الخلية.", component: CellDivisionSimulation },

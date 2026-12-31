@@ -37,6 +37,7 @@ export default function AdminPaymentsPage() {
     }
     if(m.error)setError(m.error.message);else setMethods(m.data??[]);
   }
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- asynchronous Supabase data loading
   useEffect(()=>{void load();},[]);
 
   async function addMethod(event:FormEvent){

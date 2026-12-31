@@ -6,10 +6,9 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const expectedSecret = process.env.OWNER_SETUP_SECRET || "";
-  if (!url || !anonKey || !serviceKey || expectedSecret.length < 32) {
+  if (!url || !serviceKey || expectedSecret.length < 32) {
     return NextResponse.json({error:"إعدادات التهيئة الآمنة غير مكتملة على الخادم."},{status:503});
   }
 

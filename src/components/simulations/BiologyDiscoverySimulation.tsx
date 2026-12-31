@@ -1,0 +1,44 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+type Mode = "enzyme" | "inheritance" | "selection" | "ecosystem" | "transpiration" | "population" | "respiration" | "immunity" | "foodweb" | "homeostasis";
+const definitions:Record<Mode,{title:string;intro:string;a:string;amin:number;amax:number;b:string;bmin:number;bmax:number;formula:string}> = {
+ enzyme:{title:"نشاط الإنزيمات",intro:"استكشف أثر درجة الحرارة ودرجة الحموضة في النشاط النسبي لإنزيم افتراضي، مع وجود قيمة مثلى لكل عامل.",a:"درجة الحرارة °C",amin:0,amax:80,b:"الرقم الهيدروجيني",bmin:1,bmax:14,formula:"النشاط النسبي يتناقص كلما ابتعدت الظروف عن القيم المثلى"},
+ inheritance:{title:"الوراثة ومربع بانيت",intro:"غيّر احتمال انتقال الأليل السائد من كل والد، وشاهد النسب المتوقعة للأنماط الجينية في نموذج مبسط.",a:"احتمال الأليل السائد من الوالد الأول %",amin:0,amax:100,b:"احتمال الأليل السائد من الوالد الثاني %",bmin:0,bmax:100,formula:"احتمالات النسل تُحسب بضرب احتمالات انتقال الأليلات"},
+ selection:{title:"الانتخاب الطبيعي",intro:"غيّر ميزة البقاء ومعدل التكاثر وشاهد تغير نسبة صفة وراثية عبر أجيال افتراضية.",a:"ميزة البقاء للصفة %",amin:0,amax:100,b:"معدل انتقال الصفة %",bmin:0,bmax:100,formula:"تزداد شيوع الصفة عندما تمنح أصحابها نجاحاً تكاثرياً أعلى"},
+ ecosystem:{title:"اتزان النظام البيئي",intro:"غيّر الموارد المتاحة والضغط البيئي لمقارنة القدرة الاستيعابية التقريبية لمجتمع حيوي.",a:"الموارد المتاحة %",amin:10,amax:100,b:"الضغط البيئي %",bmin:0,bmax:100,formula:"القدرة الاستيعابية تتناسب مع الموارد وتقل مع الضغط"},
+ transpiration:{title:"النتح في النبات",intro:"استكشف أثر شدة الضوء ورطوبة الهواء في معدل النتح النسبي في نموذج تعليمي.",a:"شدة الضوء %",amin:0,amax:100,b:"رطوبة الهواء %",bmin:0,bmax:100,formula:"يزداد النتح غالباً مع الضوء ويقل مع ارتفاع رطوبة الهواء"},
+ population:{title:"نمو الجماعات الحيوية",intro:"غيّر معدل النمو والموارد المتاحة لتقدير حجم جماعة حيوية بعد عدد من الفترات.",a:"معدل النمو لكل فترة %",amin:0,amax:30,b:"الموارد المتاحة %",bmin:10,bmax:100,formula:"N(t) = N₀ × (1 + r)^t مع حد تقريبي للموارد"},
+ respiration:{title:"معدل التنفس الخلوي",intro:"قارن مؤشر إنتاج الطاقة عند تغيير توفر الجلوكوز والأكسجين في نموذج مبسط.",a:"توفر الجلوكوز %",amin:0,amax:100,b:"توفر الأكسجين %",bmin:0,bmax:100,formula:"مؤشر إنتاج الطاقة يعتمد على توفر الركائز والظروف"},
+ immunity:{title:"الاستجابة المناعية",intro:"استكشف كيف يؤثر مستوى التعرف المناعي وذاكرة المناعة في سرعة الاستجابة الافتراضية.",a:"كفاءة التعرف %",amin:0,amax:100,b:"ذاكرة مناعية %",bmin:0,bmax:100,formula:"مؤشر الاستجابة يجمع التعرف المناعي والذاكرة"},
+ foodweb:{title:"الشبكة الغذائية",intro:"غيّر وفرة المنتجين والضغط على المستهلكين لملاحظة أثرهما في الطاقة المتاحة للمستويات الغذائية.",a:"وفرة المنتجين %",amin:0,amax:100,b:"انتقال الطاقة %",bmin:1,bmax:30,formula:"الطاقة المتاحة للمستوى التالي ≈ الطاقة × كفاءة الانتقال"},
+ homeostasis:{title:"الاتزان الداخلي",intro:"غيّر شدة المؤثر وكفاءة آلية التنظيم لملاحظة مقدار الانحراف المتبقي عن القيمة المرجعية.",a:"شدة المؤثر %",amin:0,amax:100,b:"كفاءة التنظيم %",bmin:0,bmax:100,formula:"الانحراف المتبقي = المؤثر × (1 − كفاءة التنظيم)"}
+};
+export default function BiologyDiscoverySimulation({mode}:{mode:Mode}) {
+ const d=definitions[mode];const [a,setA]=useState(Math.round((d.amin+d.amax)/2));const [b,setB]=useState(Math.round((d.bmin+d.bmax)/2));
+ const results=useMemo(()=>{
+  switch(mode){
+   case "enzyme":{const temp=Math.max(0,1-Math.abs(a-37)/43);const ph=Math.max(0,1-Math.abs(b-7)/7);return [{label:"النشاط الإنزيمي النسبي",value:(temp*ph*100).toFixed(1),unit:"%"},{label:"الظروف المثلى التقريبية",value:"37°C و pH 7",unit:"للنموذج"}];}
+   case "inheritance":{const p=a/100,q=b/100;return [{label:"احتمال AA",value:(p*q*100).toFixed(1),unit:"%"},{label:"احتمال Aa",value:((p*(1-q)+(1-p)*q)*100).toFixed(1),unit:"%"},{label:"احتمال aa",value:((1-p)*(1-q)*100).toFixed(1),unit:"%"}];}
+   case "selection":return [{label:"مؤشر شيوع الصفة بعد جيل",value:(a+(100-a)*b/100).toFixed(1),unit:"من 100"},{label:"ميزة البقاء المدخلة",value:String(a),unit:"%"}];
+   case "ecosystem":return [{label:"القدرة الاستيعابية النسبية",value:(a*(1-b/100)).toFixed(1),unit:"وحدة نسبية"},{label:"الضغط البيئي",value:String(b),unit:"%"}];
+   case "transpiration":return [{label:"معدل النتح النسبي",value:(a*(1-b/100)).toFixed(1),unit:"%"},{label:"فرق الرطوبة المؤثر",value:String(100-b),unit:"%"}];
+   case "population":return [{label:"حجم الجماعة بعد 5 فترات",value:(100*Math.pow(1+a/100,5)*(b/100)).toFixed(0),unit:"فرد افتراضي"},{label:"معدل النمو",value:String(a),unit:"% لكل فترة"}];
+   case "respiration":return [{label:"مؤشر إنتاج الطاقة",value:(a*(0.35+0.65*b/100)).toFixed(1),unit:"وحدة نسبية"},{label:"توفر الأكسجين",value:String(b),unit:"%"}];
+   case "immunity":return [{label:"مؤشر الاستجابة المناعية",value:(a*(0.5+0.5*b/100)).toFixed(1),unit:"وحدة نسبية"},{label:"مساهمة الذاكرة",value:String(b),unit:"%"}];
+   case "foodweb":return [{label:"الطاقة المنتقلة للمستوى التالي",value:(a*b/100).toFixed(2),unit:"وحدة طاقة"},{label:"الطاقة غير المنتقلة",value:(a*(1-b/100)).toFixed(2),unit:"وحدة طاقة"}];
+   case "homeostasis":return [{label:"الانحراف المتبقي",value:(a*(1-b/100)).toFixed(1),unit:"وحدة نسبية"},{label:"التصحيح بواسطة التنظيم",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"}];
+  }
+ },[mode,a,b]);
+ return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">
+  <div><span className="text-sm font-bold text-emerald-700">محاكاة أحياء تفاعلية</span><h2 className="mt-1 text-2xl font-black text-slate-900">{d.title}</h2><p className="mt-2 leading-8 text-slate-600">{d.intro}</p></div>
+  <div className="grid gap-5 md:grid-cols-2">
+   <label className="block rounded-xl bg-white p-4 font-bold text-slate-800">{d.a}: <span className="text-emerald-700">{a}</span><input className="mt-4 w-full accent-emerald-600" type="range" min={d.amin} max={d.amax} value={a} onChange={e=>setA(Number(e.target.value))}/><span className="mt-1 flex justify-between text-xs text-slate-500"><span>{d.amin}</span><span>{d.amax}</span></span></label>
+   <label className="block rounded-xl bg-white p-4 font-bold text-slate-800">{d.b}: <span className="text-emerald-700">{b}</span><input className="mt-4 w-full accent-emerald-600" type="range" min={d.bmin} max={d.bmax} value={b} onChange={e=>setB(Number(e.target.value))}/><span className="mt-1 flex justify-between text-xs text-slate-500"><span>{d.bmin}</span><span>{d.bmax}</span></span></label>
+  </div>
+  <div className="grid gap-3 sm:grid-cols-2">{results?.map(item=><div key={item.label} className="rounded-xl border border-emerald-100 bg-white p-5"><p className="text-sm font-bold text-slate-500">{item.label}</p><p className="mt-2 text-3xl font-black text-emerald-700">{item.value}</p><p className="mt-1 text-xs text-slate-500">{item.unit}</p></div>)}</div>
+  <div className="rounded-xl bg-emerald-900 p-4 text-white"><p className="text-sm font-bold text-emerald-200">الفكرة العلمية</p><p className="mt-2 text-lg font-black">{d.formula}</p></div>
+  <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-600">النماذج هنا مبسطة للتعلم وليست قياسات حيوية حقيقية.</p><button type="button" className="primary-button" onClick={()=>{setA(Math.round((d.amin+d.amax)/2));setB(Math.round((d.bmin+d.bmax)/2));}}>إعادة ضبط التجربة</button></div>
+ </section>;
+}

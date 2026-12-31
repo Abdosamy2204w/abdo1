@@ -55,7 +55,7 @@ export default function SignupPage() {
       });
       if(signupError)throw signupError;
       if(data.session&&accountType==="student"){router.push("/student/dashboard");router.refresh();return;}
-      if(data.session&&accountType==="teacher"){setSuccess("تم إنشاء حسابك واستلام طلب انضمامك كمدرس. سيظل الحساب بصلاحيات طالب حتى تراجع الإدارة الطلب وتعتمده.");return;}
+      if(data.session&&accountType==="teacher"){await supabase.auth.signOut();setSuccess("تم إنشاء حسابك واستلام طلب انضمامك كمدرس. سيظل الحساب بصلاحيات طالب حتى تراجع الإدارة الطلب وتعتمده.");return;}
       setSuccess(accountType==="teacher"
         ?"تم إرسال رسالة تأكيد إلى بريدك. بعد تأكيد الحساب سيصل طلب انضمامك كمدرس إلى الإدارة للمراجعة."
         :"تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتح الرسالة لتفعيل حسابك ثم سجّل الدخول.");

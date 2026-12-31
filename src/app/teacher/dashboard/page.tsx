@@ -170,6 +170,19 @@ export default function TeacherDashboardPage() {
     setBusy(false);
   }
 
+  function exportQuizAnalytics() {
+    const rows = [["الاختبار", "عدد المحاولات", "متوسط الدرجات", "نسبة الاجتياز"]];
+    quizPerformance.forEach((quiz) => rows.push([quiz.title, String(quiz.attempts), String(quiz.average) + "%", String(quiz.passRate) + "%"]));
+    const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "quiz-analytics.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function deleteBankQuestion(question: BankQuestion) {
     if (!supabase || !window.confirm("هل تريد حذف السؤال واختياراته وإجابته الصحيحة؟")) return;
     setError(""); setMessage(""); setBusy(true);
@@ -232,6 +245,7 @@ export default function TeacherDashboardPage() {
         <Panel title="إضافة درس وفيديو"><form onSubmit={createLesson} className="space-y-3"><Field label="الوحدة"><select required className="input" value={lessonForm.section_id} onChange={e=>setLessonForm({...lessonForm,section_id:e.target.value})}><option value="">اختر وحدة</option>{sections.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></Field><Field label="اسم الدرس"><input required className="input" value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></Field><Field label="رابط فيديو خارجي (اختياري)"><input type="url" className="input" dir="ltr" value={lessonForm.video_url} onChange={e=>setLessonForm({...lessonForm,video_url:e.target.value})} placeholder="https://..."/></Field><Field label="أو ارفع فيديو خاصًا للمنصة (MP4 / WebM)"><input type="file" accept="video/mp4,video/webm,video/quicktime" className="input" onChange={e=>setVideoFile(e.target.files?.[0] ?? null)}/><span className="mt-1 block text-xs text-slate-500">الحد الأقصى 500 ميجابايت. الفيديوهات المرفوعة تحفظ في مساحة خاصة وتخضع لقفل الاختبار.</span></Field><Field label="وصف الدرس"><textarea className="input" value={lessonForm.description} onChange={e=>setLessonForm({...lessonForm,description:e.target.value})}/></Field><Field label="اختبار مطلوب قبل فتح الفيديو (اختياري)"><select className="input" value={lessonForm.unlock_quiz_id} onChange={e=>setLessonForm({...lessonForm,unlock_quiz_id:e.target.value})}><option value="">بدون اختبار مسبق</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><button className="primary-button w-full">إضافة الدرس</button></form></Panel>
         <Panel title="إضافة سؤال للاختبار"><form onSubmit={addQuestion} className="space-y-3"><Field label="الاختبار"><select required className="input" value={questionForm.quiz_id} onChange={e=>setQuestionForm({...questionForm,quiz_id:e.target.value})}><option value="">اختر اختبارًا</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><Field label="نص السؤال"><textarea required className="input min-h-20" value={questionForm.prompt} onChange={e=>setQuestionForm({...questionForm,prompt:e.target.value})}/></Field>{questionForm.options.map((value,index)=><Field key={index} label={`الاختيار ${index+1}`}><input className="input" value={value} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((v,i)=>i===index?e.target.value:v)})}/></Field>)}<Field label="رقم الإجابة الصحيحة"><select className="input" value={questionForm.correct} onChange={e=>setQuestionForm({...questionForm,correct:e.target.value})}>{questionForm.options.map((_,i)=><option key={i} value={i}>الاختيار {i+1}</option>)}</select></Field><button className="primary-button w-full">حفظ السؤال والإجابة</button></form></Panel>
         <Panel title="تحليلات أداء الاختبارات">
+          {quizPerformance.length > 0 && <button type="button" onClick={exportQuizAnalytics} className="mb-3 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-teal-700">تصدير الإحصائيات CSV ↓</button>}
           {quizPerformance.length === 0 ? <p className="text-sm text-slate-500">أنشئ اختبارًا لعرض إحصائياته هنا.</p> : <div className="space-y-3">{quizPerformance.map((quiz)=><article key={quiz.id} className="rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><b>{quiz.title}</b><span className="text-xs text-slate-500">{quiz.attempts} محاولة</span></div><div className="mt-3 grid grid-cols-2 gap-3"><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">متوسط الدرجات</p><p className="mt-1 text-xl font-black">{quiz.average}%</p></div><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">نسبة الاجتياز</p><p className="mt-1 text-xl font-black">{quiz.passRate}%</p></div></div></article>)}</div>}
         </Panel>
         <Panel title="بنك أسئلة الكورس">

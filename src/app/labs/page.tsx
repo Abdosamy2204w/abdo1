@@ -1,6 +1,6 @@
 import Link from "next/link";
-import "./reference-home.css";
-import "./reference-directory.css";
+import "../reference-home.css";
+import "../reference-directory.css";
 
 const laboratories=[
  {icon:"⚗️",title:"معمل الكيمياء",description:"استكشف الذرات والجزيئات والتفاعلات والاتزان الكيميائي.",href:"/labs/chemistry",label:"CHEMISTRY"},

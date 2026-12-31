@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-type Mode="nephron"|"endocrine"|"synapse"|"reflex"|"joint"|"blood"|"vision"|"hearing"|"temperature"|"skin"|"cardiac"|"ventilation"|"lever"|"absorption"|"cardiac-output";
+type Mode="nephron"|"endocrine"|"synapse"|"reflex"|"joint"|"blood"|"vision"|"hearing"|"temperature"|"skin"|"cardiac"|"ventilation"|"lever"|"absorption"|"cardiac-output"|"muscle"|"gas-exchange"|"circulation"|"osmoregulation"|"bone";
 const defs:Record<Mode,{title:string;intro:string;a:string;b:string;formula:string}> = {
  nephron:{title:"ترشيح الكلية في النفرون",intro:"غيّر ضغط الترشيح ونفاذية المرشح لمقارنة معدل الترشيح الكبيبي الافتراضي.",a:"ضغط الترشيح mmHg",b:"معامل النفاذية %",formula:"معدل الترشيح النسبي ∝ الضغط × النفاذية"},
  endocrine:{title:"التغذية الراجعة الهرمونية",intro:"استكشف كيف تؤثر شدة الإشارة وكفاءة التغذية الراجعة السلبية في مستوى الهرمون.",a:"شدة الإشارة %",b:"كفاءة التغذية الراجعة %",formula:"المستوى المتبقي = الإشارة × (1 − كفاءة التثبيط)"},
@@ -12,12 +12,17 @@ const defs:Record<Mode,{title:string;intro:string;a:string;b:string;formula:stri
  vision:{title:"تكيف عدسة العين",intro:"غيّر بعد الجسم عن العين لتقدير مقدار التكيف المطلوب في نموذج بصري مبسط.",a:"بعد الجسم cm",b:"البعد البؤري cm",formula:"1/f = 1/u + 1/v (نموذج عدسة رقيقة)"},
  hearing:{title:"خصائص الموجة الصوتية والسمع",intro:"غيّر التردد والسعة لمقارنة طبقة الصوت وشدة الموجة في نموذج تعليمي.",a:"التردد Hz",b:"السعة %",formula:"التردد يرتبط بحدة الصوت والسعة ترتبط بالشدة"},
  temperature:{title:"تنظيم درجة حرارة الجسم",intro:"استكشف أثر شدة تغير البيئة وكفاءة التنظيم الحراري في مقدار الانحراف المتبقي.",a:"تأثير البيئة °C",b:"كفاءة التنظيم %",formula:"الانحراف المتبقي = تأثير البيئة × (1 − الكفاءة)"},
- skin:{title:"مستقبلات الجلد الحسية",intro:"غيّر شدة المؤثر وحساسية المستقبلات لتقدير الاستجابة الحسية النسبية.",a:"شدة المؤثر %",b:"حساسية المستقبل %",formula:"الاستجابة الحسية النسبية ∝ شدة المؤثر × الحساسية"}
+ skin:{title:"مستقبلات الجلد الحسية",intro:"غيّر شدة المؤثر وحساسية المستقبلات لتقدير الاستجابة الحسية النسبية.",a:"شدة المؤثر %",b:"حساسية المستقبل %",formula:"الاستجابة الحسية النسبية ∝ شدة المؤثر × الحساسية"},
  cardiac:{title:"دورة القلب",intro:"غيّر معدل النبض ومدة الدورة القلبية لمقارنة زمن الانقباض والانبساط في نموذج تعليمي.",a:"معدل النبض نبضة/دقيقة",b:"نسبة زمن الانقباض %",formula:"مدة الدورة بالثواني = 60 ÷ معدل النبض"},
  ventilation:{title:"التهوية الرئوية",intro:"غيّر حجم الهواء في النفس ومعدل التنفس لحساب التهوية الدقيقة الافتراضية.",a:"حجم النفس mL",b:"معدل التنفس نفس/دقيقة",formula:"التهوية الدقيقة = حجم النفس × عدد الأنفاس في الدقيقة"},
  lever:{title:"الروافع العضلية",intro:"استكشف كيف تؤثر القوة وطول ذراعها في عزم الدوران حول مفصل افتراضي.",a:"قوة العضلة N",b:"طول ذراع القوة cm",formula:"عزم القوة = القوة × طول ذراعها"},
  absorption:{title:"امتصاص الغذاء في الأمعاء",intro:"غيّر مساحة السطح وكفاءة الامتصاص لمقارنة مؤشر انتقال المغذيات في نموذج مبسط.",a:"مساحة السطح النسبية %",b:"كفاءة الامتصاص %",formula:"مؤشر الامتصاص = مساحة السطح × الكفاءة"},
- "cardiac-output":{title:"النتاج القلبي",intro:"غيّر معدل ضربات القلب وحجم الدم المدفوع في الضربة لحساب النتاج القلبي الافتراضي.",a:"معدل القلب نبضة/دقيقة",b:"حجم الضربة mL",formula:"النتاج القلبي = معدل القلب × حجم الضربة"}
+ "cardiac-output":{title:"النتاج القلبي",intro:"غيّر معدل ضربات القلب وحجم الدم المدفوع في الضربة لحساب النتاج القلبي الافتراضي.",a:"معدل القلب نبضة/دقيقة",b:"حجم الضربة mL",formula:"النتاج القلبي = معدل القلب × حجم الضربة"},
+ muscle:{title:"انقباض العضلة الهيكلية",intro:"غيّر عدد الوحدات الحركية النشطة ومتوسط قوة الوحدة لمقارنة القوة العضلية الكلية في نموذج مبسط.",a:"الوحدات الحركية النشطة %",b:"قوة الوحدة النسبية",formula:"القوة الكلية النسبية = عدد الوحدات النشطة × قوة الوحدة"},
+ "gas-exchange":{title:"تبادل الغازات في الحويصلات",intro:"استكشف أثر فرق الضغط الجزئي ومساحة التبادل في مؤشر انتقال الغاز عبر الغشاء.",a:"فرق الضغط الجزئي mmHg",b:"مساحة التبادل النسبية %",formula:"مؤشر الانتشار ∝ فرق الضغط × مساحة التبادل"},
+ circulation:{title:"الدورة الدموية الكبرى والصغرى",intro:"قارن حجم التدفق في المسارين الرئوي والجهازي مع تغيير معدل الضخ ومقاومة المسار.",a:"معدل الضخ L/min",b:"مقاومة المسار النسبية %",formula:"فرق الضغط التقريبي = التدفق × المقاومة"},
+ osmoregulation:{title:"التنظيم الأسموزي في الكلية",intro:"غيّر كمية الماء المرشحة وكفاءة إعادة الامتصاص لتقدير حجم الماء المتبقي في نموذج تعليمي.",a:"الماء المرشح mL",b:"كفاءة إعادة الامتصاص %",formula:"الماء المتبقي = الماء المرشح × (1 − كفاءة إعادة الامتصاص)"},
+ bone:{title:"إعادة تشكيل العظام",intro:"وازن بين مؤشر نشاط الخلايا البانية والناقضة للعظم لمتابعة صافي التغير في كتلة العظم الافتراضية.",a:"نشاط الخلايا البانية %",b:"نشاط الخلايا الناقضة %",formula:"صافي التغير = البناء − الهدم"}
 };
 export default function AnatomyDiscoverySimulation({mode}:{mode:Mode}){
  const d=defs[mode];const [a,setA]=useState(mode==="reflex"?50:mode==="vision"?50:50);const [b,setB]=useState(50);
@@ -39,6 +44,11 @@ export default function AnatomyDiscoverySimulation({mode}:{mode:Mode}){
    case "lever":return [{label:"عزم القوة",value:(a*b/100).toFixed(2),unit:"نيوتن·متر"},{label:"ذراع القوة",value:(b/100).toFixed(2),unit:"متر"}];
    case "absorption":return [{label:"مؤشر الامتصاص",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"المساحة غير المستغلة",value:(100-a).toFixed(1),unit:"%"}];
    case "cardiac-output":return [{label:"النتاج القلبي",value:(a*b/1000).toFixed(2),unit:"لتر/دقيقة"},{label:"حجم الضربة",value:String(b),unit:"mL"}];
+   case "muscle":return [{label:"القوة العضلية النسبية",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"الوحدات الحركية النشطة",value:String(a),unit:"%"}];
+   case "gas-exchange":return [{label:"مؤشر انتقال الغاز",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"فرق الضغط الجزئي",value:String(a),unit:"mmHg"}];
+   case "circulation":return [{label:"فرق الضغط المحسوب",value:(a*b/100).toFixed(2),unit:"وحدة نسبية"},{label:"معدل التدفق",value:String(a),unit:"L/min"}];
+   case "osmoregulation":return [{label:"الماء المعاد امتصاصه",value:(a*b/100).toFixed(1),unit:"mL"},{label:"الماء المتبقي",value:(a*(1-b/100)).toFixed(1),unit:"mL"}];
+   case "bone":return [{label:"صافي تغير كتلة العظم",value:(a-b).toFixed(1),unit:"وحدة نسبية"},{label:"حالة النموذج",value:a>b?"بناء صافٍ":a<b?"هدم صافٍ":"اتزان",unit:""}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

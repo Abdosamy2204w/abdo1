@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type Mode = "projectile" | "density" | "buoyancy" | "pendulum" | "pressure" | "momentum" | "spring" | "heat" | "circular" | "power" | "freefall" | "friction" | "work" | "ohm" | "series" | "parallel" | "wave" | "lens" | "expansion" | "efficiency";
+type Mode = "projectile" | "density" | "buoyancy" | "pendulum" | "pressure" | "momentum" | "spring" | "heat" | "circular" | "power" | "freefall" | "friction" | "work" | "ohm" | "series" | "parallel" | "wave" | "lens" | "expansion" | "efficiency" | "kinetic" | "hydrostatic" | "electric-power" | "vectors" | "specific-heat";
 const definitions: Record<Mode, {title:string;intro:string;a:string;aUnit:string;aMin:number;aMax:number;b:string;bUnit:string;bMin:number;bMax:number;formula:string}> = {
  projectile:{title:"حركة المقذوفات",intro:"غيّر سرعة الإطلاق وزاوية القذف، وقارن المدى الأفقي والارتفاع الأقصى في نموذج مثالي دون مقاومة هواء.",a:"سرعة الإطلاق",aUnit:"م/ث",aMin:5,aMax:50,b:"زاوية القذف",bUnit:"درجة",bMin:10,bMax:80,formula:"المدى = v² sin(2θ) ÷ g"},
  density:{title:"الكثافة والكتلة والحجم",intro:"استكشف كيف تتغير كثافة مادة عند تغيير كتلتها أو حجمها.",a:"الكتلة",aUnit:"جم",aMin:10,aMax:500,b:"الحجم",bUnit:"سم³",bMin:10,bMax:250,formula:"الكثافة = الكتلة ÷ الحجم"},
@@ -23,7 +23,12 @@ const definitions: Record<Mode, {title:string;intro:string;a:string;aUnit:string
  wave:{title:"خصائص الموجة",intro:"غيّر التردد والطول الموجي واحسب سرعة انتشار الموجة.",a:"التردد",aUnit:"Hz",aMin:1,aMax:100,b:"الطول الموجي",bUnit:"متر × 10",bMin:1,bMax:100,formula:"v = f × λ"},
  lens:{title:"معادلة العدسة الرقيقة",intro:"غيّر البعد البؤري وبعد الجسم لحساب بعد الصورة وتحديد طبيعتها في نموذج عدسة مجمعة.",a:"البعد البؤري",aUnit:"سم",aMin:5,aMax:50,b:"بعد الجسم",bUnit:"سم",bMin:10,bMax:200,formula:"1/f = 1/u + 1/v"},
  expansion:{title:"التمدد الحراري الخطي",intro:"غيّر معامل التمدد وطول الجسم والتغير في درجة الحرارة لحساب التغير في الطول.",a:"معامل التمدد × 10⁶",aUnit:"/°C",aMin:5,aMax:30,b:"التغير في درجة الحرارة",bUnit:"°C",bMin:1,bMax:100,formula:"ΔL = α × L × ΔT (طول ابتدائي 1 m)"},
- efficiency:{title:"كفاءة تحويل الطاقة",intro:"قارن الطاقة النافعة بالطاقة الداخلة لحساب كفاءة جهاز افتراضي.",a:"الطاقة النافعة",aUnit:"J",aMin:1,aMax:1000,b:"الطاقة الداخلة",bUnit:"J",bMin:1,bMax:1000,formula:"الكفاءة = الطاقة النافعة ÷ الطاقة الداخلة × 100%"}
+ efficiency:{title:"كفاءة تحويل الطاقة",intro:"قارن الطاقة النافعة بالطاقة الداخلة لحساب كفاءة جهاز افتراضي.",a:"الطاقة النافعة",aUnit:"J",aMin:1,aMax:1000,b:"الطاقة الداخلة",bUnit:"J",bMin:1,bMax:1000,formula:"الكفاءة = الطاقة النافعة ÷ الطاقة الداخلة × 100%"},
+ kinetic:{title:"الطاقة الحركية",intro:"غيّر كتلة جسم وسرعته لمقارنة أثر كل منهما في طاقته الحركية.",a:"الكتلة",aUnit:"kg",aMin:1,aMax:100,b:"السرعة",bUnit:"m/s",bMin:1,bMax:60,formula:"Eₖ = ½mv²"},
+ hydrostatic:{title:"الضغط الهيدروستاتيكي",intro:"استكشف أثر عمق النقطة وكثافة السائل في ضغط السائل الساكن.",a:"عمق النقطة",aUnit:"m × 10",aMin:1,aMax:100,b:"كثافة السائل",bUnit:"kg/m³",bMin:700,bMax:1400,formula:"P = ρgh"},
+ "electric-power":{title:"القدرة الكهربائية",intro:"غيّر شدة التيار والمقاومة لحساب القدرة المستهلكة في مقاومة افتراضية.",a:"شدة التيار",aUnit:"A × 10",aMin:1,aMax:100,b:"المقاومة",bUnit:"Ω",bMin:1,bMax:200,formula:"P = I²R"},
+ vectors:{title:"محصلة متجهين متعامدين",intro:"غيّر مركبتي متجهين متعامدين واحسب مقدار المحصلة واتجاهها.",a:"المركبة الأفقية",aUnit:"N",aMin:1,aMax:100,b:"المركبة الرأسية",bUnit:"N",bMin:1,bMax:100,formula:"R = √(A² + B²)"},
+ "specific-heat":{title:"السعة الحرارية النوعية",intro:"قارن كمية الحرارة اللازمة لتسخين مواد مختلفة عند ثبات الكتلة والتغير الحراري.",a:"الكتلة",aUnit:"kg",aMin:1,aMax:50,b:"التغير الحراري",bUnit:"°C",bMin:1,bMax:100,formula:"Q = mcΔT (c افتراضية = 900 J/kg·°C)"}
 
 };
 
@@ -51,6 +56,11 @@ export default function PhysicsDiscoverySimulation({mode}:{mode:Mode}) {
    case "lens":{const f=a,u=b;const v=1/(1/f-1/u);return [{label:"بعد الصورة",value:Number.isFinite(v)?v.toFixed(2):"عند اللانهاية",unit:"سم"},{label:"طبيعة الصورة",value:u>a?"حقيقية":"افتراضية",unit:"في النموذج"}];}
    case "expansion":return [{label:"التغير في الطول",value:(a/1e6*b).toFixed(6),unit:"متر"},{label:"الطول النهائي",value:(1+a/1e6*b).toFixed(6),unit:"متر"}];
    case "efficiency":return [{label:"الكفاءة",value:(a/b*100).toFixed(2),unit:"%"},{label:"الطاقة المفقودة",value:String(Math.max(0,b-a)),unit:"جول"}];
+   case "kinetic":return [{label:"الطاقة الحركية",value:(0.5*a*b*b).toFixed(2),unit:"جول"},{label:"كمية الحركة",value:String(a*b),unit:"kg·m/s"}];
+   case "hydrostatic":return [{label:"الضغط الهيدروستاتيكي",value:(b*9.81*a/10).toFixed(2),unit:"Pa"},{label:"العمق",value:(a/10).toFixed(1),unit:"m"}];
+   case "electric-power":return [{label:"القدرة الكهربائية",value:((a/10)**2*b).toFixed(2),unit:"W"},{label:"فرق الجهد",value:(a/10*b).toFixed(2),unit:"V"}];
+   case "vectors":return [{label:"مقدار المحصلة",value:Math.sqrt(a*a+b*b).toFixed(2),unit:"N"},{label:"زاوية المحصلة",value:(Math.atan2(b,a)*180/Math.PI).toFixed(2),unit:"درجة"}];
+   case "specific-heat":return [{label:"كمية الحرارة",value:(a*900*b).toLocaleString("en-US"),unit:"J"},{label:"السعة الحرارية للعينة",value:(a*900).toFixed(0),unit:"J/°C"}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

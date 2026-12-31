@@ -21,14 +21,14 @@ function resolveSource(value: string): PlayerSource | null {
     const url = new URL(value);
     if (url.protocol !== "https:") return null;
     const host = url.hostname.toLowerCase();
-    if (host === "youtu.be" || host.endsWith("youtube.com")) {
+    if (host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com")) {
       const id = host === "youtu.be"
         ? url.pathname.slice(1)
         : url.pathname === "/watch" ? url.searchParams.get("v") : url.pathname.split("/").filter(Boolean).pop();
       if (!id || !/^[a-zA-Z0-9_-]{6,20}$/.test(id)) return null;
       return { kind: "embed", url: `https://www.youtube-nocookie.com/embed/${id}` };
     }
-    if (host === "vimeo.com" || host.endsWith(".vimeo.com")) {
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
       const id = url.pathname.split("/").filter(Boolean).pop();
       if (!id || !/^\d+$/.test(id)) return null;
       return { kind: "embed", url: `https://player.vimeo.com/video/${id}` };

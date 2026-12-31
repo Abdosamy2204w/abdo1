@@ -30,7 +30,7 @@ export default function CoursePage(){
 }
 
 function SectionLessons({sectionId}:{sectionId:string}){
- const supabase=getSupabaseBrowserClient();const [lessons,setLessons]=useState<any[]>([]);const [locked,setLocked]=useState<any[]>([]);
- useEffect(()=>{if(!supabase)return;void(async()=>{const {data}=await supabase.from("lessons").select("id,title,description,unlock_quiz_id").eq("section_id",sectionId).order("position");setLessons(data??[]);})();},[sectionId]);
- return <div className="mt-3 space-y-2">{lessons.map(l=><Link key={l.id} href={`/lessons/${l.id}`} className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-sm hover:bg-teal-50"><span>{l.title}</span><span className="text-teal-700">فتح الدرس ←</span></Link>)}</div>;
+ const supabase=getSupabaseBrowserClient();const [lessons,setLessons]=useState<any[]>([]);
+ useEffect(()=>{if(!supabase)return;void(async()=>{const {data}=await supabase.rpc("get_section_lessons",{p_section_id:sectionId});setLessons(data??[]);})();},[sectionId]);
+ return <div className="mt-3 space-y-2">{lessons.map(l=><div key={l.lesson_id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span>{l.is_unlocked?"▶":"🔒"} {l.lesson_title}</span>{l.is_unlocked?<Link href={`/lessons/${l.lesson_id}`} className="font-bold text-teal-700">مشاهدة الدرس ←</Link>:<Link href={`/courses/${l.course_id}/quizzes/${l.quiz_id}`} className="font-bold text-amber-700">اجتز الاختبار لفتح الفيديو ←</Link>}</div>)}</div>;
 }

@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {getSupabaseBrowserClient,GRADE_OPTIONS,gradeLabel} from "@/lib/supabaseClient";
+type CurriculumExperimentItem = { id: string; grade_level: string; experiment_title: string; curriculum_year: string; verification_status: "needs_review" | "verified"; source_page: string | null };
+
 export default function TeacherCurriculumPage(){
- const supabase=getSupabaseBrowserClient(),router=useRouter();const [role,setRole]=useState("");const [items,setItems]=useState<any[]>([]);const [error,setError]=useState("");const [message,setMessage]=useState("");
+ const supabase=getSupabaseBrowserClient(),router=useRouter();const [role,setRole]=useState("");const [items,setItems]=useState<CurriculumExperimentItem[]>([]);const [error,setError]=useState("");const [message,setMessage]=useState("");
  const [form,setForm]=useState({grade_level:"grade_4_primary",subject:"العلوم",unit_title:"",experiment_title:"",learning_objective:"",curriculum_year:"2026/2027",source_url:"https://studentbooks.moe.gov.eg/",source_page:""});
  async function load(){if(!supabase)return;const {data:{user}}=await supabase.auth.getUser();if(!user){router.replace("/login");return;}const p=await supabase.from("profiles").select("role").eq("id",user.id).single();if(!p.data||!["teacher","admin"].includes(p.data.role)){setError("هذه الصفحة للمدرسين والإدارة فقط.");return;}setRole(p.data.role);const {data,error:e}=await supabase.from("curriculum_experiments").select("id,grade_level,experiment_title,curriculum_year,verification_status,source_page").order("created_at",{ascending:false}).limit(100);if(e)setError(e.message);else setItems(data??[]);}
  useEffect(()=>{void load();},[]);

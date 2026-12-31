@@ -82,9 +82,13 @@ create index if not exists idx_courses_teacher_created on public.courses(teacher
 create index if not exists idx_course_sections_course_position on public.course_sections(course_id, position);
 create index if not exists idx_lessons_section_position on public.lessons(section_id, position);
 create index if not exists idx_quizzes_course_created on public.quizzes(course_id, created_at desc);
-create index if not exists idx_quiz_attempts_student_created on public.quiz_attempts(student_id, created_at desc);
+create index if not exists idx_quiz_attempts_student_created on public.quiz_attempts(student_id, submitted_at desc);
 create index if not exists idx_lesson_progress_student on public.lesson_progress(student_id);
 create index if not exists idx_discussion_questions_course_created on public.discussion_questions(course_id, created_at desc);
+-- Existing installations may already have this table from a partial setup.
+alter table public.teacher_applications
+  add column if not exists created_at timestamptz not null default now();
+
 create index if not exists idx_teacher_applications_status_created on public.teacher_applications(status, created_at desc);
 
 grant select, update on public.teacher_applications to authenticated;

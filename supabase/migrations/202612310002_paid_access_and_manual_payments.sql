@@ -280,7 +280,7 @@ for select to anon, authenticated using (
       or exists(select 1 from public.course_purchases cp where cp.course_id=c.id and cp.student_id=auth.uid())
       or exists(select 1 from public.teacher_page_grants tg where tg.teacher_id=c.teacher_id and tg.student_id=auth.uid())
       or (coalesce(c.price,0)=0 and coalesce((select tp.page_access_fee from public.teacher_profiles tp where tp.user_id=c.teacher_id),0)=0))
-);
+));
 drop policy if exists "Discussion replies are public" on public.discussion_replies;
 create policy "Discussion replies require course access" on public.discussion_replies
 for select to anon, authenticated using (
@@ -290,7 +290,7 @@ for select to anon, authenticated using (
         or exists(select 1 from public.course_purchases cp where cp.course_id=c.id and cp.student_id=auth.uid())
         or exists(select 1 from public.teacher_page_grants tg where tg.teacher_id=c.teacher_id and tg.student_id=auth.uid())
         or (coalesce(c.price,0)=0 and coalesce((select tp.page_access_fee from public.teacher_profiles tp where tp.user_id=c.teacher_id),0)=0))
-);
+));
 
 -- RPCs that enumerate lessons and issue lesson gates also enforce purchases.
 create or replace function public.get_section_lessons(p_section_id uuid)

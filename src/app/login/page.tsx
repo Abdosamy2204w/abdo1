@@ -22,7 +22,9 @@ export default function StudentLoginPage(){
       const supabase=createClient(supabaseUrl,supabaseKey);
       const {error:authError}=await supabase.auth.signInWithPassword({email:email.trim(),password});
       if(authError)throw authError;
-      router.push("/student/dashboard");router.refresh();
+      const {data:{user}}=await supabase.auth.getUser();
+      const {data:profile}=user?await supabase.from("profiles").select("role").eq("id",user.id).single():{data:null};
+      router.push(profile?.role==="teacher"||profile?.role==="admin"?"/teacher/dashboard":"/student/dashboard");router.refresh();
     }catch(err){setError(err instanceof Error?err.message:"تعذر تسجيل الدخول، حاول مرة أخرى.");}
     finally{setBusy(false);}
   }

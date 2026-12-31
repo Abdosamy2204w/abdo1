@@ -18,7 +18,10 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,6 +35,22 @@ jobs:
         run: npx tsc --noEmit
       - name: Production build
         run: npm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
+      - name: Start production server
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/virtual-labs-next.log 2>&1 &
+          echo $! > /tmp/virtual-labs-next.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /tmp/virtual-labs-health.json; then
+              break
+            fi
+            sleep 2
+          done
+          cat /tmp/virtual-labs-health.json
+          node -e "const h=require('/tmp/virtual-labs-health.json'); if(h.status!=='ok'||h.checks?.supabaseConfiguration!=='configured') process.exit(1)"
+          curl --fail --silent --show-error http://127.0.0.1:3000/ > /dev/null
+      - name: Stop production server
+        if: always()
+        run: |
+          if [ -f /tmp/virtual-labs-next.pid ]; then
+            kill "$(cat /tmp/virtual-labs-next.pid)" || true
+          fi

@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
@@ -35,19 +35,55 @@ jobs:
         run: npx tsc --noEmit
       - name: Production build
         run: npm run build
-      - name: Start production server
+      - name: Start production server and verify readiness
         run: |
+          set -euo pipefail
           npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/virtual-labs-next.log 2>&1 &
-          echo $! > /tmp/virtual-labs-next.pid
+          server_pid=$!
+          echo "$server_pid" > /tmp/virtual-labs-next.pid
+          ready=0
           for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:3000/api/health > /tmp/virtual-labs-health.json; then
+            http_code="$(curl --silent --show-error --output /tmp/virtual-labs-health.json --write-out '%{http_code}' http://127.0.0.1:3000/api/health || true)"
+            if [ "$http_code" = "200" ]; then
+              ready=1
               break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "Production server process exited before becoming ready."
+              cat /tmp/virtual-labs-next.log
+              exit 1
             fi
             sleep 2
           done
+          if [ "$ready" -ne 1 ]; then
+            echo "Health endpoint did not return HTTP 200. Last response:"
+            cat /tmp/virtual-labs-health.json || true
+            echo "Production server log:"
+            cat /tmp/virtual-labs-next.log
+            exit 1
+          fi
           cat /tmp/virtual-labs-health.json
           node -e "const h=require('/tmp/virtual-labs-health.json'); if(h.status!=='ok'||h.checks?.supabaseConfiguration!=='configured') process.exit(1)"
           curl --fail --silent --show-error http://127.0.0.1:3000/ > /dev/null
+      - name: Capture application screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          npx --yes playwright@1.56.1 install --with-deps chromium
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/ artifacts/home-desktop.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "390,844" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/ artifacts/home-mobile.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/labs artifacts/labs.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1800 http://127.0.0.1:3000/labs/models-3d artifacts/models-3d.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1800 http://127.0.0.1:3000/labs/world artifacts/game-world.png
+          npx --yes playwright@1.56.1 screenshot --browser chromium --viewport-size "1440,1000" --full-page --wait-for-timeout 1200 http://127.0.0.1:3000/login artifacts/login.png
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-labs-ui-screenshots
+          path: artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Stop production server
         if: always()
         run: |

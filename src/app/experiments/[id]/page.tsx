@@ -83,6 +83,16 @@ const BiologyRespiration = () => <BiologyDiscoverySimulation mode="respiration" 
 const BiologyImmunity = () => <BiologyDiscoverySimulation mode="immunity" />;
 const BiologyFoodweb = () => <BiologyDiscoverySimulation mode="foodweb" />;
 const BiologyHomeostasis = () => <BiologyDiscoverySimulation mode="homeostasis" />;
+const BiologySuccession = () => <BiologyDiscoverySimulation mode="succession" />;
+const BiologyBiodiversity = () => <BiologyDiscoverySimulation mode="biodiversity" />;
+const BiologyNitrogen = () => <BiologyDiscoverySimulation mode="nitrogen" />;
+const BiologyDihybrid = () => <BiologyDiscoverySimulation mode="dihybrid" />;
+const BiologyInhibition = () => <BiologyDiscoverySimulation mode="inhibition" />;
+const AnatomyCardiac = () => <AnatomyDiscoverySimulation mode="cardiac" />;
+const AnatomyVentilation = () => <AnatomyDiscoverySimulation mode="ventilation" />;
+const AnatomyLever = () => <AnatomyDiscoverySimulation mode="lever" />;
+const AnatomyAbsorption = () => <AnatomyDiscoverySimulation mode="absorption" />;
+const AnatomyCardiacOutput = () => <AnatomyDiscoverySimulation mode="cardiac-output" />;
 const AnatomyNephron = () => <AnatomyDiscoverySimulation mode="nephron" />;
 const AnatomyEndocrine = () => <AnatomyDiscoverySimulation mode="endocrine" />;
 const AnatomySynapse = () => <AnatomyDiscoverySimulation mode="synapse" />;
@@ -163,6 +173,16 @@ const experiments: Record<string, Experiment> = {
   "biology-15": { title: "الاستجابة المناعية", subject: "الأحياء", description: "استكشف أثر التعرف المناعي والذاكرة في الاستجابة.", component: BiologyImmunity },
   "biology-16": { title: "الشبكة الغذائية", subject: "الأحياء", description: "تابع انتقال الطاقة بين المستويات الغذائية.", component: BiologyFoodweb },
   "biology-17": { title: "الاتزان الداخلي", subject: "الأحياء", description: "ادرس أثر كفاءة التنظيم في تقليل الانحراف عن القيمة المرجعية.", component: BiologyHomeostasis },
+  "biology-18": { title: "التعاقب البيئي", subject: "الأحياء", description: "مؤشر تعافي المجتمع بعد اضطراب بيئي.", component: BiologySuccession },
+  "biology-19": { title: "قياس التنوع الحيوي", subject: "الأحياء", description: "تأثير عدد الأنواع وانتظام توزيعها في مؤشر التنوع.", component: BiologyBiodiversity },
+  "biology-20": { title: "دورة النيتروجين", subject: "الأحياء", description: "مقارنة تثبيت النيتروجين وامتصاص النبات.", component: BiologyNitrogen },
+  "biology-21": { title: "الوراثة الثنائية", subject: "الأحياء", description: "احتمال اجتماع صفتين سائدتين مستقلتين.", component: BiologyDihybrid },
+  "biology-22": { title: "تثبيط نشاط الإنزيم", subject: "الأحياء", description: "أثر تركيز الركيزة والمثبط في سرعة التفاعل.", component: BiologyInhibition },
+  "anatomy-17": { title: "دورة القلب", subject: "التشريح", description: "مقارنة زمن الدورة والانقباض مع تغير معدل القلب.", component: AnatomyCardiac },
+  "anatomy-18": { title: "التهوية الرئوية", subject: "التشريح", description: "حساب التهوية الدقيقة من حجم النفس ومعدل التنفس.", component: AnatomyVentilation },
+  "anatomy-19": { title: "الروافع العضلية", subject: "التشريح", description: "حساب عزم القوة حول مفصل افتراضي.", component: AnatomyLever },
+  "anatomy-20": { title: "امتصاص الغذاء في الأمعاء", subject: "التشريح", description: "أثر مساحة السطح وكفاءة الامتصاص في انتقال المغذيات.", component: AnatomyAbsorption },
+  "anatomy-21": { title: "النتاج القلبي", subject: "التشريح", description: "حساب النتاج القلبي من معدل القلب وحجم الضربة.", component: AnatomyCardiacOutput },
   "anatomy-1": { title: "الجهاز الدوري", subject: "التشريح", description: "تتبع مسار الدم بين القلب والرئتين والجسم.", component: CirculatorySystemSimulation },
   "anatomy-2": { title: "الجهاز التنفسي", subject: "التشريح", description: "تعرف على عمليتي الشهيق والزفير.", component: RespiratorySystemSimulation },
   "anatomy-3": { title: "الجهاز العصبي", subject: "التشريح", description: "استكشف مسار الفعل المنعكس.", component: NervousSystemSimulation },

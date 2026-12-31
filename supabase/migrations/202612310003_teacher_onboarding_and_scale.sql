@@ -83,7 +83,7 @@ create index if not exists idx_course_sections_course_position on public.course_
 create index if not exists idx_lessons_section_position on public.lessons(section_id, position);
 create index if not exists idx_quizzes_course_created on public.quizzes(course_id, created_at desc);
 create index if not exists idx_quiz_attempts_student_created on public.quiz_attempts(student_id, created_at desc);
-create index if not exists idx_student_progress_student on public.student_progress(student_id);
+create index if not exists idx_lesson_progress_student on public.lesson_progress(student_id);
 create index if not exists idx_discussion_questions_course_created on public.discussion_questions(course_id, created_at desc);
 create index if not exists idx_teacher_applications_status_created on public.teacher_applications(status, created_at desc);
 

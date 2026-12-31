@@ -35,13 +35,23 @@ function Player({ position, moving, facing }: { position: React.MutableRefObject
     if (rightArm.current) rightArm.current.rotation.x = swing * 0.7;
   });
   return <group ref={group}>
-    <mesh position={[0, 1.15, 0]} castShadow><capsuleGeometry args={[0.34, 0.62, 6, 12]} /><meshStandardMaterial color="#10b981" roughness={0.65} /></mesh>
-    <mesh position={[0, 1.85, 0]} castShadow><sphereGeometry args={[0.28, 20, 20]} /><meshStandardMaterial color="#f2c9a5" /></mesh>
-    <mesh position={[0, 1.9, 0.23]}><boxGeometry args={[0.32, 0.09, 0.08]} /><meshStandardMaterial color="#022c22" /></mesh>
-    <mesh ref={leftArm} position={[-0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#047857" /></mesh>
-    <mesh ref={rightArm} position={[0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#047857" /></mesh>
-    <mesh ref={leftLeg} position={[-0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#065f46" /></mesh>
-    <mesh ref={rightLeg} position={[0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#065f46" /></mesh>
+    {/* Student avatar wearing a white lab coat and protective equipment */}
+    <mesh position={[0, 1.15, 0]} castShadow><capsuleGeometry args={[0.34, 0.62, 6, 12]} /><meshStandardMaterial color="#edf5ef" roughness={0.82} /></mesh>
+    <mesh position={[0, 1.16, 0.29]} castShadow><boxGeometry args={[0.16, 0.68, 0.035]} /><meshStandardMaterial color="#0f766e" roughness={0.6} /></mesh>
+    <mesh position={[-0.12, 1.12, 0.25]}><boxGeometry args={[0.13, 0.42, 0.045]} /><meshStandardMaterial color="#ffffff" roughness={0.75} /></mesh>
+    <mesh position={[0.12, 1.12, 0.25]}><boxGeometry args={[0.13, 0.42, 0.045]} /><meshStandardMaterial color="#ffffff" roughness={0.75} /></mesh>
+    <mesh position={[0, 1.85, 0]} castShadow><sphereGeometry args={[0.28, 24, 24]} /><meshStandardMaterial color="#bd8764" roughness={0.78} /></mesh>
+    <mesh position={[0, 2.03, -0.015]}><sphereGeometry args={[0.265, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.48]} /><meshStandardMaterial color="#24352d" roughness={0.95} /></mesh>
+    <mesh position={[0, 1.89, 0.245]}><boxGeometry args={[0.34, 0.095, 0.07]} /><meshStandardMaterial color="#24352d" metalness={0.25} /></mesh>
+    <mesh position={[-0.095, 1.89, 0.286]}><sphereGeometry args={[0.035, 12, 12]} /><meshStandardMaterial color="#172a22" /></mesh>
+    <mesh position={[0.095, 1.89, 0.286]}><sphereGeometry args={[0.035, 12, 12]} /><meshStandardMaterial color="#172a22" /></mesh>
+    <mesh position={[0, 1.62, 0.02]}><torusGeometry args={[0.12, 0.035, 8, 20]} /><meshStandardMaterial color="#d6e8de" metalness={0.5} /></mesh>
+    <mesh ref={leftArm} position={[-0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#edf5ef" roughness={0.82} /></mesh>
+    <mesh ref={rightArm} position={[0.4, 1.25, 0]} castShadow><capsuleGeometry args={[0.1, 0.48, 4, 8]} /><meshStandardMaterial color="#edf5ef" roughness={0.82} /></mesh>
+    <mesh ref={leftLeg} position={[-0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#355b4a" /></mesh>
+    <mesh ref={rightLeg} position={[0.17, 0.48, 0]} castShadow><boxGeometry args={[0.2, 0.75, 0.24]} /><meshStandardMaterial color="#355b4a" /></mesh>
+    <mesh position={[-0.17, 0.09, 0.09]} castShadow><boxGeometry args={[0.25, 0.16, 0.42]} /><meshStandardMaterial color="#172a22" roughness={0.7} /></mesh>
+    <mesh position={[0.17, 0.09, 0.09]} castShadow><boxGeometry args={[0.25, 0.16, 0.42]} /><meshStandardMaterial color="#172a22" roughness={0.7} /></mesh>
   </group>;
 }
 
@@ -225,8 +235,18 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
       playerPosition.current.x = THREE.MathUtils.clamp(playerPosition.current.x + direction.x * delta * 5, -10, 10);
       playerPosition.current.z = THREE.MathUtils.clamp(playerPosition.current.z + direction.z * delta * 5, -1, 9);
     }
-    state.camera.position.lerp(new THREE.Vector3(playerPosition.current.x, 7.5, playerPosition.current.z + 10), Math.min(1, delta * 3));
-    state.camera.lookAt(playerPosition.current.x, 0.8, playerPosition.current.z - 2);
+    const cameraBehind = new THREE.Vector3(
+      playerPosition.current.x - Math.sin(facing.current) * 8.5,
+      5.8,
+      playerPosition.current.z - Math.cos(facing.current) * 8.5
+    );
+    state.camera.position.lerp(cameraBehind, Math.min(1, delta * 2.8));
+    const lookAhead = new THREE.Vector3(
+      playerPosition.current.x + Math.sin(facing.current) * 2.2,
+      1.15,
+      playerPosition.current.z + Math.cos(facing.current) * 2.2
+    );
+    state.camera.lookAt(lookAhead);
     const targets = labs.map((lab, index) => {
       const portalDistance = Math.hypot(playerPosition.current.x - lab.position[0], playerPosition.current.z - lab.position[2]);
       const benchX = lab.position[0] + (index % 2 ? -2.1 : 2.1);

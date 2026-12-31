@@ -1,6 +1,6 @@
 import Link from "next/link";
-import "../reference-home.css";
-import "../reference-directory.css";
+import "../../reference-home.css";
+import "../../reference-directory.css";
 
 const groups = [
  {title:"الفيزياء",description:"الحركة والقوى والطاقة والكهرباء والضوء والموجات",items:[

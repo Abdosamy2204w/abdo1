@@ -13,10 +13,10 @@ export default function AnatomyPage() {
   return (
     <main className="container" style={{ paddingTop: 45, paddingBottom: 80 }} dir="rtl">
       <Link href="/labs" className="secondary-button">← العودة إلى المعامل</Link>
-      <section style={{ background: "linear-gradient(135deg, #40243F, #8D4265)", color: "white", padding: 35, borderRadius: 24, marginTop: 25 }}>
+      <section style={{ background: "linear-gradient(135deg, #064e3b, #059669)", color: "white", padding: 35, borderRadius: 24, marginTop: 25 }}>
         <div style={{ fontSize: 48 }}>🫀</div>
         <h1 style={{ fontSize: 34 }}>معمل التشريح الافتراضي</h1>
-        <p style={{ lineHeight: 2, color: "#F8E7F0" }}>استكشف أجهزة جسم الإنسان ووظائفها من خلال محاكاة تشريحية تعليمية.</p>
+        <p style={{ lineHeight: 2, color: "#D1FAE5" }}>استكشف أجهزة جسم الإنسان ووظائفها من خلال محاكاة تشريحية تعليمية.</p>
       </section>
       <section style={{ marginTop: 40 }}>
         <h2 className="section-title">محاكاة أجهزة الجسم</h2>

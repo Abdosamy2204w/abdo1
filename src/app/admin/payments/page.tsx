@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabaseClient";
 
+type PaymentRequest = { id: string; student_id: string; target_type: "teacher_page" | "course"; target_id: string; amount: number; receipt_path: string; note: string | null; status: "pending" | "approved" | "rejected"; created_at: string; proofUrl: string };
+type PaymentMethod = { id: string; label: string; instructions: string; is_active: boolean };
+
 export default function AdminPaymentsPage() {
   const supabase = getSupabaseBrowserClient();
   const router = useRouter();
-  const [requests,setRequests] = useState<any[]>([]);
-  const [methods,setMethods] = useState<any[]>([]);
+  const [requests,setRequests] = useState<PaymentRequest[]>([]);
+  const [methods,setMethods] = useState<PaymentMethod[]>([]);
   const [label,setLabel] = useState("");
   const [instructions,setInstructions] = useState("");
   const [error,setError] = useState("");
@@ -46,7 +49,7 @@ export default function AdminPaymentsPage() {
     const {error:e}=await supabase.from("manual_payment_requests").update({status}).eq("id",id);
     if(e)setError(e.message);else{setMessage(status==="approved"?"تم قبول الطلب وتفعيل الصلاحية.":"تم رفض الطلب.");await load();}
   }
-  async function toggleMethod(method:any){
+  async function toggleMethod(method: PaymentMethod){
     if(!supabase)return;
     const {error:e}=await supabase.from("manual_payment_methods").update({is_active:!method.is_active}).eq("id",method.id);
     if(e)setError(e.message);else await load();

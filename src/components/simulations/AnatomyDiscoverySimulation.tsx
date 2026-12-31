@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-type Mode="nephron"|"endocrine"|"synapse"|"reflex"|"joint"|"blood"|"vision"|"hearing"|"temperature"|"skin"|"cardiac"|"ventilation"|"lever"|"absorption"|"cardiac-output"|"muscle"|"gas-exchange"|"circulation"|"osmoregulation"|"bone";
+type Mode="nephron"|"endocrine"|"synapse"|"reflex"|"joint"|"blood"|"vision"|"hearing"|"temperature"|"skin"|"cardiac"|"ventilation"|"lever"|"absorption"|"cardiac-output"|"muscle"|"gas-exchange"|"circulation"|"osmoregulation"|"bone"|"digestion"|"pulmonary-capacity"|"synaptic-summation"|"muscle-fatigue"|"blood-pressure";
 const defs:Record<Mode,{title:string;intro:string;a:string;b:string;formula:string}> = {
  nephron:{title:"ترشيح الكلية في النفرون",intro:"غيّر ضغط الترشيح ونفاذية المرشح لمقارنة معدل الترشيح الكبيبي الافتراضي.",a:"ضغط الترشيح mmHg",b:"معامل النفاذية %",formula:"معدل الترشيح النسبي ∝ الضغط × النفاذية"},
  endocrine:{title:"التغذية الراجعة الهرمونية",intro:"استكشف كيف تؤثر شدة الإشارة وكفاءة التغذية الراجعة السلبية في مستوى الهرمون.",a:"شدة الإشارة %",b:"كفاءة التغذية الراجعة %",formula:"المستوى المتبقي = الإشارة × (1 − كفاءة التثبيط)"},
@@ -22,7 +22,12 @@ const defs:Record<Mode,{title:string;intro:string;a:string;b:string;formula:stri
  "gas-exchange":{title:"تبادل الغازات في الحويصلات",intro:"استكشف أثر فرق الضغط الجزئي ومساحة التبادل في مؤشر انتقال الغاز عبر الغشاء.",a:"فرق الضغط الجزئي mmHg",b:"مساحة التبادل النسبية %",formula:"مؤشر الانتشار ∝ فرق الضغط × مساحة التبادل"},
  circulation:{title:"الدورة الدموية الكبرى والصغرى",intro:"قارن حجم التدفق في المسارين الرئوي والجهازي مع تغيير معدل الضخ ومقاومة المسار.",a:"معدل الضخ L/min",b:"مقاومة المسار النسبية %",formula:"فرق الضغط التقريبي = التدفق × المقاومة"},
  osmoregulation:{title:"التنظيم الأسموزي في الكلية",intro:"غيّر كمية الماء المرشحة وكفاءة إعادة الامتصاص لتقدير حجم الماء المتبقي في نموذج تعليمي.",a:"الماء المرشح mL",b:"كفاءة إعادة الامتصاص %",formula:"الماء المتبقي = الماء المرشح × (1 − كفاءة إعادة الامتصاص)"},
- bone:{title:"إعادة تشكيل العظام",intro:"وازن بين مؤشر نشاط الخلايا البانية والناقضة للعظم لمتابعة صافي التغير في كتلة العظم الافتراضية.",a:"نشاط الخلايا البانية %",b:"نشاط الخلايا الناقضة %",formula:"صافي التغير = البناء − الهدم"}
+ bone:{title:"إعادة تشكيل العظام",intro:"وازن بين مؤشر نشاط الخلايا البانية والناقضة للعظم لمتابعة صافي التغير في كتلة العظم الافتراضية.",a:"نشاط الخلايا البانية %",b:"نشاط الخلايا الناقضة %",formula:"صافي التغير = البناء − الهدم"},
+ digestion:{title:"الهضم الإنزيمي",intro:"غيّر نشاط الإنزيم وتوفر المادة الغذائية لمقارنة معدل الهضم النسبي في نموذج تعليمي.",a:"نشاط الإنزيم %",b:"توفر المادة الغذائية %",formula:"مؤشر الهضم = نشاط الإنزيم × توفر المادة"},
+ "pulmonary-capacity":{title:"السعة الرئوية ومكونات الهواء",intro:"قارن حجم النفس وحجم الهواء الاحتياطي لتقدير حجم هواء افتراضي يتحرك في دورة تنفسية.",a:"حجم النفس mL",b:"الهواء الاحتياطي mL",formula:"الحجم المجموع في النموذج = حجم النفس + الهواء الاحتياطي"},
+ "synaptic-summation":{title:"الجمع الزمني والمكاني للإشارات العصبية",intro:"غيّر عدد الإشارات الواردة وقوة كل إشارة لمقارنة محصلة التنبيه في نموذج مبسط.",a:"عدد الإشارات %",b:"قوة الإشارة الواحدة %",formula:"مؤشر المحصلة = عدد الإشارات × قوة الإشارة"},
+ "muscle-fatigue":{title:"الإجهاد العضلي والاستشفاء",intro:"استكشف أثر مدة النشاط وكفاءة الاستشفاء في مؤشر التعب العضلي الافتراضي.",a:"مدة النشاط %",b:"كفاءة الاستشفاء %",formula:"مؤشر التعب المتبقي = مدة النشاط × (1 − كفاءة الاستشفاء)"},
+ "blood-pressure":{title:"ضغط الدم ومقاومة الأوعية",intro:"قارن أثر التدفق ومقاومة الأوعية في فرق الضغط ضمن نموذج تعليمي مبسط.",a:"مؤشر التدفق %",b:"مقاومة الأوعية %",formula:"فرق الضغط النسبي = التدفق × المقاومة"}
 };
 export default function AnatomyDiscoverySimulation({mode}:{mode:Mode}){
  const d=defs[mode];const [a,setA]=useState(mode==="reflex"?50:mode==="vision"?50:50);const [b,setB]=useState(50);
@@ -49,6 +54,11 @@ export default function AnatomyDiscoverySimulation({mode}:{mode:Mode}){
    case "circulation":return [{label:"فرق الضغط المحسوب",value:(a*b/100).toFixed(2),unit:"وحدة نسبية"},{label:"معدل التدفق",value:String(a),unit:"L/min"}];
    case "osmoregulation":return [{label:"الماء المعاد امتصاصه",value:(a*b/100).toFixed(1),unit:"mL"},{label:"الماء المتبقي",value:(a*(1-b/100)).toFixed(1),unit:"mL"}];
    case "bone":return [{label:"صافي تغير كتلة العظم",value:(a-b).toFixed(1),unit:"وحدة نسبية"},{label:"حالة النموذج",value:a>b?"بناء صافٍ":a<b?"هدم صافٍ":"اتزان",unit:""}];
+   case "digestion":return [{label:"مؤشر الهضم",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"العامل الأقل توافراً",value:a<b?"نشاط الإنزيم":"المادة الغذائية",unit:""}];
+   case "pulmonary-capacity":return [{label:"الحجم المجموع في النموذج",value:String(a+b),unit:"mL"},{label:"نسبة الهواء الاحتياطي من المجموع",value:(100*b/(a+b)).toFixed(1),unit:"%"}];
+   case "synaptic-summation":return [{label:"محصلة التنبيه النسبية",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"عدد الإشارات المدخلة",value:String(a),unit:"مؤشر نسبي"}];
+   case "muscle-fatigue":return [{label:"مؤشر التعب المتبقي",value:(a*(1-b/100)).toFixed(1),unit:"وحدة نسبية"},{label:"مؤشر الاستشفاء",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"}];
+   case "blood-pressure":return [{label:"فرق الضغط النسبي",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"مقاومة الأوعية",value:String(b),unit:"%"}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

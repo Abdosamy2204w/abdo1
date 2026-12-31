@@ -30,8 +30,19 @@ import NervousSystemSimulation from "@/components/simulations/NervousSystemSimul
 import DigestiveSystemSimulation from "@/components/simulations/DigestiveSystemSimulation";
 import MuscularSystemSimulation from "@/components/simulations/MuscularSystemSimulation";
 import SkeletalSystemSimulation from "@/components/simulations/SkeletalSystemSimulation";
+import PhysicsDiscoverySimulation from "@/components/simulations/PhysicsDiscoverySimulation";
 
 type Experiment = { title: string; subject: string; description: string; component: ComponentType };
+const PhysicsProjectile = () => <PhysicsDiscoverySimulation mode="projectile" />;
+const PhysicsDensity = () => <PhysicsDiscoverySimulation mode="density" />;
+const PhysicsBuoyancy = () => <PhysicsDiscoverySimulation mode="buoyancy" />;
+const PhysicsPendulum = () => <PhysicsDiscoverySimulation mode="pendulum" />;
+const PhysicsPressure = () => <PhysicsDiscoverySimulation mode="pressure" />;
+const PhysicsMomentum = () => <PhysicsDiscoverySimulation mode="momentum" />;
+const PhysicsSpring = () => <PhysicsDiscoverySimulation mode="spring" />;
+const PhysicsHeat = () => <PhysicsDiscoverySimulation mode="heat" />;
+const PhysicsCircular = () => <PhysicsDiscoverySimulation mode="circular" />;
+const PhysicsPower = () => <PhysicsDiscoverySimulation mode="power" />;
 const experiments: Record<string, Experiment> = {
   "physics-1": { title: "محاكاة الحركة", subject: "الفيزياء", description: "استكشف العلاقة بين السرعة والزمن والمسافة.", component: MotionSimulation },
   "physics-2": { title: "القوى والاحتكاك", subject: "الفيزياء", description: "استكشف تأثير القوة والكتلة والاحتكاك.", component: ForcesSimulation },
@@ -39,6 +50,16 @@ const experiments: Record<string, Experiment> = {
   "physics-4": { title: "الشغل والقدرة والطاقة", subject: "الفيزياء", description: "تعرف على الشغل والقدرة من خلال تغيير المتغيرات.", component: EnergySimulation },
   "physics-5": { title: "الموجات", subject: "الفيزياء", description: "تحكم في التردد والسعة وشاهد شكل الموجة.", component: WaveSimulation },
   "physics-6": { title: "العدسات والبصريات", subject: "الفيزياء", description: "استكشف تكون الصور باستخدام العدسات.", component: OpticsSimulation },
+  "physics-7": { title: "حركة المقذوفات", subject: "الفيزياء", description: "استكشف أثر سرعة الإطلاق وزاوية القذف في المدى والارتفاع.", component: PhysicsProjectile },
+  "physics-8": { title: "الكثافة والكتلة والحجم", subject: "الفيزياء", description: "غيّر الكتلة والحجم واحسب كثافة المادة.", component: PhysicsDensity },
+  "physics-9": { title: "قوة الطفو ومبدأ أرخميدس", subject: "الفيزياء", description: "احسب قوة الطفو من كثافة السائل وحجم السائل المزاح.", component: PhysicsBuoyancy },
+  "physics-10": { title: "البندول البسيط", subject: "الفيزياء", description: "ادرس أثر طول الخيط والجاذبية في الزمن الدوري.", component: PhysicsPendulum },
+  "physics-11": { title: "الضغط والقوة والمساحة", subject: "الفيزياء", description: "استكشف العلاقة بين الضغط والقوة والمساحة.", component: PhysicsPressure },
+  "physics-12": { title: "كمية الحركة", subject: "الفيزياء", description: "احسب كمية الحركة والطاقة الحركية من الكتلة والسرعة.", component: PhysicsMomentum },
+  "physics-13": { title: "قانون هوك والنابض", subject: "الفيزياء", description: "استكشف القوة المرنة وطاقة الوضع في النابض.", component: PhysicsSpring },
+  "physics-14": { title: "الحرارة والطاقة الحرارية", subject: "الفيزياء", description: "احسب كمية الحرارة اللازمة لتغيير درجة حرارة مادة.", component: PhysicsHeat },
+  "physics-15": { title: "الحركة الدائرية", subject: "الفيزياء", description: "ادرس التسارع المركزي وعلاقته بالسرعة ونصف القطر.", component: PhysicsCircular },
+  "physics-16": { title: "القدرة والشغل", subject: "الفيزياء", description: "غيّر الشغل والزمن واحسب القدرة المتوسطة.", component: PhysicsPower },
   "chemistry-1": { title: "التفاعلات الكيميائية", subject: "الكيمياء", description: "شاهد اتحاد المواد المتفاعلة وتكوّن نواتج جديدة.", component: ChemicalReactionSimulation },
   "chemistry-2": { title: "تركيز وسرعة التصادمات", subject: "الكيمياء", description: "غيّر تركيز الجسيمات ولاحظ أثره في عدد التصادمات.", component: ConcentrationSimulation },
   "chemistry-3": { title: "الاتزان الكيميائي", subject: "الكيمياء", description: "استكشف تأثير التركيز ودرجة الحرارة على الاتزان.", component: ChemicalEquilibriumSimulation },

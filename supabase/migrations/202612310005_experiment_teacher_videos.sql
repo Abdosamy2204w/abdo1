@@ -7,7 +7,7 @@ create table if not exists public.experiment_video_assignments (
   lesson_id uuid not null references public.lessons(id) on delete cascade,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  primary key (course_id, experiment_key),
+  primary key (course_id, experiment_key)
 );
 
 create index if not exists experiment_video_assignments_experiment_idx

@@ -1,3 +1,4 @@
+import Link from "next/link";
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -68,12 +69,12 @@ export default function SignupPage() {
     <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl overflow-hidden rounded-[30px] bg-white shadow-xl lg:grid-cols-[.8fr_1.2fr]">
       <aside className="relative flex flex-col justify-between overflow-hidden bg-[#172b4d] p-8 text-white lg:p-12">
         <div className="absolute -left-24 -top-20 h-72 w-72 rounded-full border-[35px] border-teal-300/10"/>
-        <a href="/" className="relative flex items-center gap-3 text-xl font-black"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400 text-2xl text-[#10213e]">V</span>Virtual Labs</a>
+        <Link href="/" className="relative flex items-center gap-3 text-xl font-black"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400 text-2xl text-[#10213e]">V</span>Virtual Labs</Link>
         <div className="relative py-12"><span className="text-sm font-black text-teal-300">منصة التعلم الذكي</span><h1 className="mt-4 text-4xl font-black leading-[1.5]">رحلتك التعليمية<br/><span className="text-teal-300">تبدأ من هنا.</span></h1><p className="mt-5 max-w-sm leading-9 text-slate-300">تعلم مع مدرسين، اختبر فهمك، واستكشف المواد داخل معامل افتراضية تفاعلية.</p></div>
         <p className="relative text-xs text-slate-400">حسابات الطلاب والمدرسين — إدارة الحسابات من خلال لوحة الإدارة.</p>
       </aside>
       <section className="p-6 sm:p-10 lg:p-14">
-        <a href="/login" className="text-sm font-bold text-slate-500">لديك حساب بالفعل؟ <span className="text-teal-700">تسجيل الدخول</span></a>
+        <Link href="/login" className="text-sm font-bold text-slate-500">لديك حساب بالفعل؟ <span className="text-teal-700">تسجيل الدخول</span></Link>
         <div className="mt-7"><span className="text-xs font-black text-teal-700">انضم إلى Virtual Labs</span><h2 className="mt-2 text-3xl font-black text-slate-900">إنشاء حساب جديد</h2><p className="mt-2 text-sm leading-7 text-slate-500">اختر نوع الحساب وأكمل بياناتك.</p></div>
         <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-slate-100 p-1.5">
           <button type="button" onClick={()=>setAccountType("student")} className={"rounded-xl px-3 py-3 text-sm font-black transition "+(accountType==="student"?"bg-white text-teal-800 shadow":"text-slate-500")}>🎓 حساب طالب</button>

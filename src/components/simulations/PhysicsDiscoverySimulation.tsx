@@ -41,7 +41,7 @@ export default function PhysicsDiscoverySimulation({mode}:{mode:Mode}) {
    case "heat":return [{label:"كمية الحرارة",value:(a*4200*b).toLocaleString("en-US"),unit:"جول"},{label:"الحرارة النوعية المستخدمة",value:"4200",unit:"جول/كجم·°C"}];
    case "circular":return [{label:"التسارع المركزي",value:(b*b/a).toFixed(2),unit:"م/ث²"},{label:"القوة المركزية لكل كجم",value:(b*b/a).toFixed(2),unit:"نيوتن/كجم"}];
    case "power":return [{label:"القدرة المتوسطة",value:(a/b).toFixed(2),unit:"وات"},{label:"الشغل",value:String(a),unit:"جول"}];
-   case "freefall":return [{label:"مسافة السقوط",value:(0.5*9.81*a*a).toFixed(2),unit:"متر"},{label:"السرعة النهائية",value:(9.81*a).toFixed(2),unit:"م/ث"}];
+   case "freefall":{const distance=Math.min(b,0.5*9.81*a*a);return [{label:"مسافة السقوط",value:distance.toFixed(2),unit:"متر"},{label:"السرعة عند نهاية السقوط أو ملامسة الأرض",value:Math.sqrt(2*9.81*distance).toFixed(2),unit:"م/ث"}];}
    case "friction":return [{label:"قوة الاحتكاك",value:(a/100*b).toFixed(2),unit:"نيوتن"},{label:"معامل الاحتكاك",value:(a/100).toFixed(2),unit:""}];
    case "work":return [{label:"الشغل المبذول",value:(a*(b/10)*Math.cos(Math.PI/6)).toFixed(2),unit:"جول"},{label:"الزاوية",value:"30",unit:"درجة"}];
    case "ohm":return [{label:"شدة التيار",value:(a/b).toFixed(3),unit:"أمبير"},{label:"القدرة الكهربائية",value:(a*a/b).toFixed(2),unit:"وات"}];

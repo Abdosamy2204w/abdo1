@@ -10,6 +10,7 @@ type Course = { id: string; title: string; subject: string; grade_level: string;
 type Section = { id: string; course_id: string; title: string; position: number };
 type Quiz = { id: string; course_id: string; title: string; pass_mark: number };
 type BankQuestion = { id: string; quiz_id: string; prompt: string; quizzes?: { title: string } | null };
+type QuizAttemptSummary = { quiz_id: string; score: number; passed: boolean };
 
 export default function TeacherDashboardPage() {
   const supabase = getSupabaseBrowserClient();
@@ -19,6 +20,7 @@ export default function TeacherDashboardPage() {
   const [sections, setSections] = useState<Section[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [questionBank, setQuestionBank] = useState<BankQuestion[]>([]);
+  const [quizAttempts, setQuizAttempts] = useState<QuizAttemptSummary[]>([]);
   const [questionSearch, setQuestionSearch] = useState("");
   const [editingQuestionId, setEditingQuestionId] = useState("");
   const [editingPrompt, setEditingPrompt] = useState("");
@@ -59,7 +61,7 @@ export default function TeacherDashboardPage() {
   }
 
   async function loadCourseItems(courseId: string) {
-    if (!supabase || !courseId) { setSections([]); setQuizzes([]); setQuestionBank([]); return; }
+    if (!supabase || !courseId) { setSections([]); setQuizzes([]); setQuestionBank([]); setQuizAttempts([]); return; }
     const [sectionResult, quizResult, questionResult] = await Promise.all([
       supabase.from("course_sections").select("id,course_id,title,position").eq("course_id", courseId).order("position"),
       supabase.from("quizzes").select("id,course_id,title,pass_mark").eq("course_id", courseId).order("created_at", { ascending: false }),
@@ -68,6 +70,11 @@ export default function TeacherDashboardPage() {
     setSections(sectionResult.data ?? []);
     setQuizzes(quizResult.data ?? []);
     setQuestionBank((questionResult.data ?? []) as unknown as BankQuestion[]);
+    const quizIds = (quizResult.data ?? []).map((quiz) => quiz.id);
+    if (quizIds.length) {
+      const { data: attempts } = await supabase.from("quiz_attempts").select("quiz_id,score,passed").in("quiz_id", quizIds);
+      setQuizAttempts((attempts ?? []) as QuizAttemptSummary[]);
+    } else setQuizAttempts([]);
   }
 
   useEffect(() => { void load(); }, []);
@@ -195,6 +202,11 @@ export default function TeacherDashboardPage() {
     if (updateError) setError(updateError.message); else { setMessage(course.is_published ? "تم إخفاء الكورس." : "تم نشر الكورس."); await load(); }
   }
 
+  const quizPerformance = quizzes.map((quiz) => {
+    const rows = quizAttempts.filter((attempt) => attempt.quiz_id === quiz.id);
+    return { ...quiz, attempts: rows.length, average: rows.length ? Math.round(rows.reduce((sum, row) => sum + Number(row.score || 0), 0) / rows.length) : 0, passRate: rows.length ? Math.round(rows.filter((row) => row.passed).length / rows.length * 100) : 0 };
+  });
+
   if (!supabase) return <Notice text="إعداد Supabase غير مكتمل. أضف مفاتيح الاتصال في إعدادات Vercel." />;
   return <main dir="rtl" className="min-h-screen bg-slate-50 text-slate-900">
     <header className="border-b bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5"><Link href="/" className="text-xl font-black text-slate-900">⚗ Virtual Labs <span className="text-teal-600">/ لوحة المدرس</span></Link><Link href="/courses" className="font-bold text-teal-700">استعراض الكورسات ←</Link></div></header>
@@ -219,6 +231,9 @@ export default function TeacherDashboardPage() {
         <Panel title="إضافة اختبار"><form onSubmit={createQuiz} className="space-y-3"><Field label="اسم الاختبار"><input required className="input" value={quizTitle} onChange={e=>setQuizTitle(e.target.value)}/></Field><Field label="درجة النجاح (%)"><input type="number" min="1" max="100" required className="input" value={passMark} onChange={e=>setPassMark(e.target.value)}/></Field><button className="primary-button w-full">إنشاء الاختبار</button></form><div className="mt-4 space-y-2">{quizzes.map(q=><div key={q.id} className="rounded-xl bg-slate-50 p-3"><b>{q.title}</b><span className="mr-2 text-xs text-slate-500">درجة النجاح {q.pass_mark}%</span><Link href={`/courses/${selectedCourse}/quizzes/${q.id}`} className="mr-3 text-sm font-bold text-teal-700">عرض</Link></div>)}</div></Panel>
         <Panel title="إضافة درس وفيديو"><form onSubmit={createLesson} className="space-y-3"><Field label="الوحدة"><select required className="input" value={lessonForm.section_id} onChange={e=>setLessonForm({...lessonForm,section_id:e.target.value})}><option value="">اختر وحدة</option>{sections.map(s=><option key={s.id} value={s.id}>{s.title}</option>)}</select></Field><Field label="اسم الدرس"><input required className="input" value={lessonForm.title} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})}/></Field><Field label="رابط فيديو خارجي (اختياري)"><input type="url" className="input" dir="ltr" value={lessonForm.video_url} onChange={e=>setLessonForm({...lessonForm,video_url:e.target.value})} placeholder="https://..."/></Field><Field label="أو ارفع فيديو خاصًا للمنصة (MP4 / WebM)"><input type="file" accept="video/mp4,video/webm,video/quicktime" className="input" onChange={e=>setVideoFile(e.target.files?.[0] ?? null)}/><span className="mt-1 block text-xs text-slate-500">الحد الأقصى 500 ميجابايت. الفيديوهات المرفوعة تحفظ في مساحة خاصة وتخضع لقفل الاختبار.</span></Field><Field label="وصف الدرس"><textarea className="input" value={lessonForm.description} onChange={e=>setLessonForm({...lessonForm,description:e.target.value})}/></Field><Field label="اختبار مطلوب قبل فتح الفيديو (اختياري)"><select className="input" value={lessonForm.unlock_quiz_id} onChange={e=>setLessonForm({...lessonForm,unlock_quiz_id:e.target.value})}><option value="">بدون اختبار مسبق</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><button className="primary-button w-full">إضافة الدرس</button></form></Panel>
         <Panel title="إضافة سؤال للاختبار"><form onSubmit={addQuestion} className="space-y-3"><Field label="الاختبار"><select required className="input" value={questionForm.quiz_id} onChange={e=>setQuestionForm({...questionForm,quiz_id:e.target.value})}><option value="">اختر اختبارًا</option>{quizzes.map(q=><option key={q.id} value={q.id}>{q.title}</option>)}</select></Field><Field label="نص السؤال"><textarea required className="input min-h-20" value={questionForm.prompt} onChange={e=>setQuestionForm({...questionForm,prompt:e.target.value})}/></Field>{questionForm.options.map((value,index)=><Field key={index} label={`الاختيار ${index+1}`}><input className="input" value={value} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((v,i)=>i===index?e.target.value:v)})}/></Field>)}<Field label="رقم الإجابة الصحيحة"><select className="input" value={questionForm.correct} onChange={e=>setQuestionForm({...questionForm,correct:e.target.value})}>{questionForm.options.map((_,i)=><option key={i} value={i}>الاختيار {i+1}</option>)}</select></Field><button className="primary-button w-full">حفظ السؤال والإجابة</button></form></Panel>
+        <Panel title="تحليلات أداء الاختبارات">
+          {quizPerformance.length === 0 ? <p className="text-sm text-slate-500">أنشئ اختبارًا لعرض إحصائياته هنا.</p> : <div className="space-y-3">{quizPerformance.map((quiz)=><article key={quiz.id} className="rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><b>{quiz.title}</b><span className="text-xs text-slate-500">{quiz.attempts} محاولة</span></div><div className="mt-3 grid grid-cols-2 gap-3"><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">متوسط الدرجات</p><p className="mt-1 text-xl font-black">{quiz.average}%</p></div><div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">نسبة الاجتياز</p><p className="mt-1 text-xl font-black">{quiz.passRate}%</p></div></div></article>)}</div>}
+        </Panel>
         <Panel title="بنك أسئلة الكورس">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-slate-500">كل الأسئلة المضافة لاختبارات الكورس المحدد.</p><span className="rounded-lg bg-teal-50 px-3 py-1 text-sm font-black text-teal-800">{questionBank.length} سؤال</span></div>
           <input value={questionSearch} onChange={(event)=>setQuestionSearch(event.target.value)} placeholder="ابحث في أسئلة الكورس..." className="mb-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"/>

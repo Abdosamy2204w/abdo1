@@ -247,13 +247,11 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
   });
 
   return <>
-    <ambientLight intensity={1.35} />
-    <directionalLight position={[4, 12, 6]} intensity={2.2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} receiveShadow><planeGeometry args={[28, 25]} /><meshStandardMaterial color="#d1fae5" /></mesh>
-    <gridHelper args={[26, 26, "#94a3b8", "#cbd5e1"]} position={[0, 0, 0]} />
-    <mesh position={[0, 1.4, -12]}><boxGeometry args={[26, 2.8, 0.35]} /><meshStandardMaterial color="#022c22" /></mesh>
-    <mesh position={[-13, 1.4, 0]}><boxGeometry args={[0.35, 2.8, 25]} /><meshStandardMaterial color="#1e293b" /></mesh>
-    <mesh position={[13, 1.4, 0]}><boxGeometry args={[0.35, 2.8, 25]} /><meshStandardMaterial color="#1e293b" /></mesh>
+    <ambientLight intensity={0.72} />
+    <hemisphereLight args={["#e5f4eb", "#647b6c", 1.1]} />
+    <directionalLight position={[-6, 12, 8]} intensity={2} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} />
+    <fog attach="fog" args={["#cbded2", 19, 38]} />
+    <LabRoomDetails />
     {labs.map(lab => <LabDoor key={lab.title} lab={lab} near={nearId === lab.title} onEnter={() => onEnter(lab)} />)}
     {labs.map((lab, index) => <LabWorkbench key={lab.title + "-workbench"} lab={lab} position={[lab.position[0] + (index % 2 ? -2.1 : 2.1), 0, lab.position[2] + 1.7]} near={workbenchId === lab.title} onInteract={() => onEnter(lab.experimentId ? { ...lab, href: `/experiments/${lab.experimentId}` } : lab)} />)}
     <Player position={playerPosition} moving={moving} facing={facing} />

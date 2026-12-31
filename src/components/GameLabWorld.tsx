@@ -79,19 +79,63 @@ function LabDoor({ lab, onEnter, near }: { lab: Lab; onEnter: () => void; near: 
   </group>;
 }
 
+function StationEquipment({ lab }: { lab: Lab }) {
+  if (lab.title.includes("الكيمياء")) return <group>
+    <mesh position={[-0.38, 1.22, 0]}><boxGeometry args={[0.82, 0.08, 0.48]} /><meshStandardMaterial color="#647b70" metalness={0.45} /></mesh>
+    {[-0.62, -0.2, 0.22, 0.58].map((x, i) => <group key={i} position={[x, 1.3, 0]}>
+      <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.075, 0.11, 0.38, 18]} /><meshPhysicalMaterial color={["#a7f3d0", "#fcd34d", "#93c5fd", "#fda4af"][i]} transparent opacity={0.78} roughness={0.12} transmission={0.18} /></mesh>
+      <mesh position={[0, 0.43, 0]}><cylinderGeometry args={[0.035, 0.045, 0.12, 12]} /><meshStandardMaterial color="#e5eee8" /></mesh>
+      <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.05, 0.05, 0.045, 12]} /><meshStandardMaterial color="#365b49" /></mesh>
+    </group>)}
+  </group>;
+  if (lab.title.includes("الفيزياء")) return <group>
+    <mesh position={[0, 1.72, 0]}><boxGeometry args={[0.08, 0.9, 0.08]} /><meshStandardMaterial color="#647b70" metalness={0.65} /></mesh>
+    <mesh position={[0, 2.16, 0]}><boxGeometry args={[0.85, 0.08, 0.08]} /><meshStandardMaterial color="#647b70" metalness={0.65} /></mesh>
+    <mesh position={[0.27, 1.82, 0]}><cylinderGeometry args={[0.018, 0.018, 0.68, 10]} /><meshStandardMaterial color="#dce9e1" metalness={0.8} /></mesh>
+    <mesh position={[0.27, 1.46, 0]}><sphereGeometry args={[0.13, 20, 16]} /><meshStandardMaterial color="#d6a85f" metalness={0.75} roughness={0.25} /></mesh>
+    <mesh position={[-0.48, 1.3, 0]}><cylinderGeometry args={[0.18, 0.18, 0.12, 24]} /><meshStandardMaterial color="#0f766e" metalness={0.65} /></mesh>
+  </group>;
+  if (lab.title.includes("الأحياء")) return <group>
+    <mesh position={[0, 1.2, 0]}><cylinderGeometry args={[0.34, 0.34, 0.12, 32]} /><meshPhysicalMaterial color="#9cc9b0" transparent opacity={0.48} roughness={0.12} /></mesh>
+    <mesh position={[0, 1.29, 0]}><sphereGeometry args={[0.2, 24, 18]} /><meshStandardMaterial color="#73b9a0" roughness={0.35} /></mesh>
+    <mesh position={[0.05, 1.3, 0.03]}><sphereGeometry args={[0.075, 18, 14]} /><meshStandardMaterial color="#365e85" roughness={0.35} /></mesh>
+    <group position={[-0.48, 1.18, 0]}>
+      <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.11, 0.14, 0.08, 20]} /><meshStandardMaterial color="#344b40" metalness={0.55} /></mesh>
+      <mesh position={[0, 0.3, 0]}><boxGeometry args={[0.08, 0.32, 0.08]} /><meshStandardMaterial color="#dce9e1" metalness={0.65} /></mesh>
+      <mesh position={[0.07, 0.48, 0]} rotation={[0, 0, -0.45]}><cylinderGeometry args={[0.05, 0.06, 0.28, 14]} /><meshStandardMaterial color="#526b5e" metalness={0.7} /></mesh>
+    </group>
+  </group>;
+  if (lab.title.includes("التشريح")) return <group>
+    <mesh position={[0, 1.48, 0]}><capsuleGeometry args={[0.22, 0.52, 6, 14]} /><meshStandardMaterial color="#d9b49a" roughness={0.8} /></mesh>
+    <mesh position={[0, 1.95, 0]}><sphereGeometry args={[0.16, 18, 16]} /><meshStandardMaterial color="#d9b49a" /></mesh>
+    <mesh position={[0, 1.5, 0.205]}><capsuleGeometry args={[0.075, 0.34, 5, 10]} /><meshStandardMaterial color="#b94c4c" roughness={0.65} /></mesh>
+    <mesh position={[0, 1.5, 0.28]}><sphereGeometry args={[0.09, 16, 12]} /><meshStandardMaterial color="#b94c4c" /></mesh>
+  </group>;
+  if (lab.title.includes("3D")) return <group>
+    <mesh position={[0, 1.35, 0]}><icosahedronGeometry args={[0.34, 2]} /><meshStandardMaterial color="#8bd3b0" metalness={0.2} roughness={0.3} wireframe /></mesh>
+    <mesh position={[0, 1.35, 0]}><icosahedronGeometry args={[0.25, 1]} /><meshStandardMaterial color="#3b9b79" roughness={0.35} /></mesh>
+    <mesh position={[0, 1.35, 0]}><torusGeometry args={[0.46, 0.018, 8, 48]} /><meshStandardMaterial color="#b7e5cd" metalness={0.8} /></mesh>
+  </group>;
+  return <group>
+    <mesh position={[0, 1.35, 0]}><sphereGeometry args={[0.28, 24, 18]} /><meshStandardMaterial color="#6fae9a" roughness={0.35} /></mesh>
+    <mesh position={[0, 1.35, 0]}><torusGeometry args={[0.42, 0.025, 8, 40]} rotation={[Math.PI / 2.8, 0, 0]} /><meshStandardMaterial color="#d2e5d9" metalness={0.65} /></mesh>
+  </group>;
+}
+
 function LabWorkbench({ lab, position, near, onInteract }: { lab: Lab; position: [number, number, number]; near: boolean; onInteract: () => void }) {
   return <group position={position}>
-    <mesh position={[0, 0.85, 0]} castShadow><boxGeometry args={[1.7, 0.16, 0.85]} /><meshStandardMaterial color="#14532d" metalness={0.25} roughness={0.5} /></mesh>
-    {[-0.65, 0.65].flatMap(x => [-0.28, 0.28].map(z => <mesh key={`${x}-${z}`} position={[x, 0.4, z]}><boxGeometry args={[0.12, 0.8, 0.12]} /><meshStandardMaterial color="#166534" /></mesh>))}
-    <mesh position={[0.05, 1.12, 0]}><cylinderGeometry args={[0.16, 0.23, 0.42, 18]} /><meshStandardMaterial color={lab.color} emissive={lab.color} emissiveIntensity={0.5} transparent opacity={0.82} /></mesh>
-    <mesh position={[0.05, 1.4, 0]}><cylinderGeometry args={[0.07, 0.1, 0.18, 16]} /><meshStandardMaterial color="#d1fae5" metalness={0.5} /></mesh>
-    <pointLight position={[0, 1.8, 0]} color={lab.color} intensity={0.7} distance={3} />
-    {near && <Html position={[0, 1.85, 0]} center distanceFactor={9}>
+    <mesh position={[0, 0.85, 0]} castShadow receiveShadow><boxGeometry args={[1.9, 0.16, 1.05]} /><meshStandardMaterial color="#dce7e0" metalness={0.22} roughness={0.38} /></mesh>
+    <mesh position={[0, 0.74, 0]}><boxGeometry args={[1.72, 0.08, 0.9]} /><meshStandardMaterial color="#476657" roughness={0.62} /></mesh>
+    {[-0.72, 0.72].flatMap(x => [-0.34, 0.34].map(z => <mesh key={`${x}-${z}`} position={[x, 0.38, z]} castShadow><boxGeometry args={[0.13, 0.72, 0.13]} /><meshStandardMaterial color="#aabbb1" metalness={0.35} /></mesh>))}
+    <mesh position={[0.72, 0.53, 0.47]}><boxGeometry args={[0.28, 0.3, 0.035]} /><meshStandardMaterial color="#e9f0eb" /></mesh>
+    <mesh position={[0.72, 0.54, 0.492]}><boxGeometry args={[0.035, 0.12, 0.012]} /><meshStandardMaterial color="#668c78" metalness={0.55} /></mesh>
+    <StationEquipment lab={lab} />
+    <pointLight position={[0, 2.15, 0]} color={lab.color} intensity={0.45} distance={3.5} />
+    {near && <Html position={[0, 2.05, 0]} center distanceFactor={9}>
       <button onClick={onInteract} className="whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-950/95 px-3 py-2 text-xs font-black text-emerald-100 shadow-xl">تفاعل مع التجربة</button>
     </Html>}
   </group>;
 }
-
 
 function LabRoomDetails() {
   const benchXs = [-8.5, -3.2, 3.2, 8.5];

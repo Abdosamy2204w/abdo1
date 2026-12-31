@@ -33,6 +33,7 @@ import SkeletalSystemSimulation from "@/components/simulations/SkeletalSystemSim
 import PhysicsDiscoverySimulation from "@/components/simulations/PhysicsDiscoverySimulation";
 import ChemistryDiscoverySimulation from "@/components/simulations/ChemistryDiscoverySimulation";
 import BiologyDiscoverySimulation from "@/components/simulations/BiologyDiscoverySimulation";
+import AnatomyDiscoverySimulation from "@/components/simulations/AnatomyDiscoverySimulation";
 
 type Experiment = { title: string; subject: string; description: string; component: ComponentType };
 const PhysicsProjectile = () => <PhysicsDiscoverySimulation mode="projectile" />;
@@ -65,6 +66,16 @@ const BiologyRespiration = () => <BiologyDiscoverySimulation mode="respiration" 
 const BiologyImmunity = () => <BiologyDiscoverySimulation mode="immunity" />;
 const BiologyFoodweb = () => <BiologyDiscoverySimulation mode="foodweb" />;
 const BiologyHomeostasis = () => <BiologyDiscoverySimulation mode="homeostasis" />;
+const AnatomyNephron = () => <AnatomyDiscoverySimulation mode="nephron" />;
+const AnatomyEndocrine = () => <AnatomyDiscoverySimulation mode="endocrine" />;
+const AnatomySynapse = () => <AnatomyDiscoverySimulation mode="synapse" />;
+const AnatomyReflex = () => <AnatomyDiscoverySimulation mode="reflex" />;
+const AnatomyJoint = () => <AnatomyDiscoverySimulation mode="joint" />;
+const AnatomyBlood = () => <AnatomyDiscoverySimulation mode="blood" />;
+const AnatomyVision = () => <AnatomyDiscoverySimulation mode="vision" />;
+const AnatomyHearing = () => <AnatomyDiscoverySimulation mode="hearing" />;
+const AnatomyTemperature = () => <AnatomyDiscoverySimulation mode="temperature" />;
+const AnatomySkin = () => <AnatomyDiscoverySimulation mode="skin" />;
 const experiments: Record<string, Experiment> = {
   "physics-1": { title: "محاكاة الحركة", subject: "الفيزياء", description: "استكشف العلاقة بين السرعة والزمن والمسافة.", component: MotionSimulation },
   "physics-2": { title: "القوى والاحتكاك", subject: "الفيزياء", description: "استكشف تأثير القوة والكتلة والاحتكاك.", component: ForcesSimulation },
@@ -124,6 +135,16 @@ const experiments: Record<string, Experiment> = {
   "anatomy-4": { title: "الجهاز الهضمي", subject: "التشريح", description: "تتبع رحلة الطعام داخل الجهاز الهضمي.", component: DigestiveSystemSimulation },
   "anatomy-5": { title: "الجهاز العضلي", subject: "التشريح", description: "تعرف على حركة العضلات أثناء ثني ومد الذراع.", component: MuscularSystemSimulation },
   "anatomy-6": { title: "الجهاز الهيكلي", subject: "التشريح", description: "استكشف عظام الجسم ووظائفها.", component: SkeletalSystemSimulation },
+  "anatomy-7": { title: "ترشيح الكلية في النفرون", subject: "التشريح", description: "استكشف أثر ضغط الترشيح ونفاذية المرشح في معدل الترشيح.", component: AnatomyNephron },
+  "anatomy-8": { title: "التغذية الراجعة الهرمونية", subject: "التشريح", description: "تابع أثر التغذية الراجعة السلبية في مستوى الهرمون.", component: AnatomyEndocrine },
+  "anatomy-9": { title: "انتقال الإشارة عبر التشابك العصبي", subject: "التشريح", description: "غيّر الناقل العصبي وحساسية المستقبلات.", component: AnatomySynapse },
+  "anatomy-10": { title: "قوس الفعل المنعكس", subject: "التشريح", description: "ادرس سرعة التوصيل العصبي وزمن الاستجابة.", component: AnatomyReflex },
+  "anatomy-11": { title: "ميكانيكا المفاصل", subject: "التشريح", description: "احسب عزم الدوران مع تغير القوة وذراع العزم.", component: AnatomyJoint },
+  "anatomy-12": { title: "مكونات الدم", subject: "التشريح", description: "استكشف مؤشر الهيماتوكريت في نموذج مبسط.", component: AnatomyBlood },
+  "anatomy-13": { title: "تكيف عدسة العين", subject: "التشريح", description: "استكشف تكون الصورة في نموذج العدسة الرقيقة.", component: AnatomyVision },
+  "anatomy-14": { title: "خصائص الموجة الصوتية والسمع", subject: "التشريح", description: "قارن التردد والسعة وخصائص الصوت.", component: AnatomyHearing },
+  "anatomy-15": { title: "تنظيم درجة حرارة الجسم", subject: "التشريح", description: "ادرس أثر التنظيم الحراري في الانحراف عن القيمة المرجعية.", component: AnatomyTemperature },
+  "anatomy-16": { title: "مستقبلات الجلد الحسية", subject: "التشريح", description: "غيّر شدة المؤثر وحساسية المستقبلات.", component: AnatomySkin },
 };
 
 export default async function ExperimentPage({ params }: { params: Promise<{ id: string }> }) {

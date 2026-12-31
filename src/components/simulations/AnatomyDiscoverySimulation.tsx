@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-type Mode="nephron"|"endocrine"|"synapse"|"reflex"|"joint"|"blood"|"vision"|"hearing"|"temperature"|"skin";
+type Mode="nephron"|"endocrine"|"synapse"|"reflex"|"joint"|"blood"|"vision"|"hearing"|"temperature"|"skin"|"cardiac"|"ventilation"|"lever"|"absorption"|"cardiac-output";
 const defs:Record<Mode,{title:string;intro:string;a:string;b:string;formula:string}> = {
  nephron:{title:"ترشيح الكلية في النفرون",intro:"غيّر ضغط الترشيح ونفاذية المرشح لمقارنة معدل الترشيح الكبيبي الافتراضي.",a:"ضغط الترشيح mmHg",b:"معامل النفاذية %",formula:"معدل الترشيح النسبي ∝ الضغط × النفاذية"},
  endocrine:{title:"التغذية الراجعة الهرمونية",intro:"استكشف كيف تؤثر شدة الإشارة وكفاءة التغذية الراجعة السلبية في مستوى الهرمون.",a:"شدة الإشارة %",b:"كفاءة التغذية الراجعة %",formula:"المستوى المتبقي = الإشارة × (1 − كفاءة التثبيط)"},
@@ -13,10 +13,15 @@ const defs:Record<Mode,{title:string;intro:string;a:string;b:string;formula:stri
  hearing:{title:"خصائص الموجة الصوتية والسمع",intro:"غيّر التردد والسعة لمقارنة طبقة الصوت وشدة الموجة في نموذج تعليمي.",a:"التردد Hz",b:"السعة %",formula:"التردد يرتبط بحدة الصوت والسعة ترتبط بالشدة"},
  temperature:{title:"تنظيم درجة حرارة الجسم",intro:"استكشف أثر شدة تغير البيئة وكفاءة التنظيم الحراري في مقدار الانحراف المتبقي.",a:"تأثير البيئة °C",b:"كفاءة التنظيم %",formula:"الانحراف المتبقي = تأثير البيئة × (1 − الكفاءة)"},
  skin:{title:"مستقبلات الجلد الحسية",intro:"غيّر شدة المؤثر وحساسية المستقبلات لتقدير الاستجابة الحسية النسبية.",a:"شدة المؤثر %",b:"حساسية المستقبل %",formula:"الاستجابة الحسية النسبية ∝ شدة المؤثر × الحساسية"}
+ cardiac:{title:"دورة القلب",intro:"غيّر معدل النبض ومدة الدورة القلبية لمقارنة زمن الانقباض والانبساط في نموذج تعليمي.",a:"معدل النبض نبضة/دقيقة",b:"نسبة زمن الانقباض %",formula:"مدة الدورة بالثواني = 60 ÷ معدل النبض"},
+ ventilation:{title:"التهوية الرئوية",intro:"غيّر حجم الهواء في النفس ومعدل التنفس لحساب التهوية الدقيقة الافتراضية.",a:"حجم النفس mL",b:"معدل التنفس نفس/دقيقة",formula:"التهوية الدقيقة = حجم النفس × عدد الأنفاس في الدقيقة"},
+ lever:{title:"الروافع العضلية",intro:"استكشف كيف تؤثر القوة وطول ذراعها في عزم الدوران حول مفصل افتراضي.",a:"قوة العضلة N",b:"طول ذراع القوة cm",formula:"عزم القوة = القوة × طول ذراعها"},
+ absorption:{title:"امتصاص الغذاء في الأمعاء",intro:"غيّر مساحة السطح وكفاءة الامتصاص لمقارنة مؤشر انتقال المغذيات في نموذج مبسط.",a:"مساحة السطح النسبية %",b:"كفاءة الامتصاص %",formula:"مؤشر الامتصاص = مساحة السطح × الكفاءة"},
+ "cardiac-output":{title:"النتاج القلبي",intro:"غيّر معدل ضربات القلب وحجم الدم المدفوع في الضربة لحساب النتاج القلبي الافتراضي.",a:"معدل القلب نبضة/دقيقة",b:"حجم الضربة mL",formula:"النتاج القلبي = معدل القلب × حجم الضربة"}
 };
 export default function AnatomyDiscoverySimulation({mode}:{mode:Mode}){
  const d=defs[mode];const [a,setA]=useState(mode==="reflex"?50:mode==="vision"?50:50);const [b,setB]=useState(50);
- const ranges=useMemo(()=>mode==="reflex"?{amin:1,amax:120,bmin:1,bmax:100}:mode==="vision"?{amin:10,amax:500,bmin:5,bmax:100}:mode==="joint"?{amin:10,amax:500,bmin:1,bmax:50}:mode==="nephron"?{amin:5,amax:80,bmin:10,bmax:100}:mode==="blood"?{amin:100,amax:250,bmin:30,bmax:80}:mode==="synapse"||mode==="endocrine"||mode==="temperature"||mode==="skin"?{amin:0,amax:100,bmin:0,bmax:100}:mode==="hearing"?{amin:20,amax:20000,bmin:0,bmax:100}:{amin:1,amax:100,bmin:1,bmax:100},[mode]);
+ const ranges=useMemo(()=>mode==="reflex"?{amin:1,amax:120,bmin:1,bmax:100}:mode==="vision"?{amin:10,amax:500,bmin:5,bmax:100}:mode==="joint"?{amin:10,amax:500,bmin:1,bmax:50}:mode==="nephron"?{amin:5,amax:80,bmin:10,bmax:100}:mode==="blood"?{amin:100,amax:250,bmin:30,bmax:80}:mode==="synapse"||mode==="endocrine"||mode==="temperature"||mode==="skin"?{amin:0,amax:100,bmin:0,bmax:100}:mode==="hearing"?{amin:20,amax:20000,bmin:0,bmax:100}:mode==="cardiac"?{amin:40,amax:180,bmin:20,bmax:60}:mode==="ventilation"?{amin:200,amax:1000,bmin:6,bmax:40}:mode==="lever"?{amin:10,amax:500,bmin:1,bmax:50}:mode==="absorption"?{amin:0,amax:100,bmin:0,bmax:100}:mode==="cardiac-output"?{amin:40,amax:180,bmin:30,bmax:120}:{amin:1,amax:100,bmin:1,bmax:100},[mode]);
  const result=useMemo(()=>{
   switch(mode){
    case "nephron":return [{label:"مؤشر الترشيح",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"النفاذية",value:String(b),unit:"%"}];
@@ -29,6 +34,11 @@ export default function AnatomyDiscoverySimulation({mode}:{mode:Mode}){
    case "hearing":return [{label:"تصنيف التردد",value:a<250?"منخفض":a<2000?"متوسط":"مرتفع",unit:""},{label:"مؤشر الشدة النسبي",value:String(b),unit:"%"}];
    case "temperature":return [{label:"الانحراف المتبقي",value:(a*(1-b/100)).toFixed(1),unit:"°C"},{label:"التصحيح التنظيمي",value:(a*b/100).toFixed(1),unit:"°C"}];
    case "skin":return [{label:"الاستجابة الحسية",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"حساسية المستقبل",value:String(b),unit:"%"}];
+   case "cardiac":return [{label:"مدة الدورة القلبية",value:(60/a).toFixed(3),unit:"ثانية"},{label:"زمن الانقباض",value:((60/a)*b/100).toFixed(3),unit:"ثانية"}];
+   case "ventilation":return [{label:"التهوية الدقيقة",value:(a*b/1000).toFixed(2),unit:"لتر/دقيقة"},{label:"حجم النفس",value:String(a),unit:"mL"}];
+   case "lever":return [{label:"عزم القوة",value:(a*b/100).toFixed(2),unit:"نيوتن·متر"},{label:"ذراع القوة",value:(b/100).toFixed(2),unit:"متر"}];
+   case "absorption":return [{label:"مؤشر الامتصاص",value:(a*b/100).toFixed(1),unit:"وحدة نسبية"},{label:"المساحة غير المستغلة",value:(100-a).toFixed(1),unit:"%"}];
+   case "cardiac-output":return [{label:"النتاج القلبي",value:(a*b/1000).toFixed(2),unit:"لتر/دقيقة"},{label:"حجم الضربة",value:String(b),unit:"mL"}];
   }
  },[mode,a,b]);
  return <section className="space-y-6 rounded-2xl bg-emerald-50/60 p-4 md:p-6">

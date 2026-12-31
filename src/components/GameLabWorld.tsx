@@ -65,6 +65,7 @@ function LabDoor({ lab, onEnter, near }: { lab: Lab; onEnter: () => void; near: 
 function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby: (lab: Lab | null) => void }) {
   const playerPosition = useRef(new THREE.Vector3(0, 0, 5));
   const moving = useRef(false);
+  const facing = useRef(0);
   const keys = useRef<Record<string, boolean>>({});
   const [nearId, setNearId] = useState<string | null>(null);
 
@@ -86,6 +87,7 @@ function World({ onEnter, setNearby }: { onEnter: (lab: Lab) => void; setNearby:
     moving.current = Boolean(x || z);
     if (x || z) {
       const direction = new THREE.Vector3(x, 0, z).normalize();
+      facing.current = Math.atan2(direction.x, direction.z);
       playerPosition.current.x = THREE.MathUtils.clamp(playerPosition.current.x + direction.x * delta * 5, -10, 10);
       playerPosition.current.z = THREE.MathUtils.clamp(playerPosition.current.z + direction.z * delta * 5, -1, 9);
     }

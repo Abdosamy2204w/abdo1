@@ -1,3 +1,4 @@
+import Link from "next/link";
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -56,7 +57,7 @@ export default function LearningAssistantPage() {
     <main dir="rtl" className="min-h-screen bg-[#f4f7fb] px-4 py-8">
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <header className="flex items-center justify-between gap-3 border-b border-slate-100 bg-[#172b4d] px-5 py-5 text-white sm:px-8">
-          <div><a href="/" className="text-xs font-bold text-teal-200">الرئيسية ←</a><h1 className="mt-2 text-2xl font-black">المساعد التعليمي الذكي</h1><p className="mt-1 text-xs text-slate-300">اسأل، افهم، وتدرّب خطوة بخطوة</p></div>
+          <div><Link href="/" className="text-xs font-bold text-teal-200">الرئيسية ←</Link><h1 className="mt-2 text-2xl font-black">المساعد التعليمي الذكي</h1><p className="mt-1 text-xs text-slate-300">اسأل، افهم، وتدرّب خطوة بخطوة</p></div>
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-400 text-2xl text-[#10213e]">✦</span>
         </header>
 

@@ -18,6 +18,7 @@ export default function LaboratoriesPage(){
    <h1>اتعلّم بالتجربة والاكتشاف</h1>
    <p>اختار المعمل وابدأ استكشاف المفاهيم العلمية من خلال المحاكاة والنماذج التفاعلية.</p>
    <Link href="/labs/world" className="edu-dir-back">🎮 ادخل العالم الافتراضي للمعامل ←</Link>
+   <Link href="/labs/experiments" className="edu-dir-back" style={{marginRight:12}}>🧪 مكتبة كل التجارب التفاعلية ←</Link>
   </div></header>
   <section className="edu-dir-wrap" style={{paddingTop:36,paddingBottom:60}}>
    <div className="edu-section-head"><div><span className="edu-section-kicker">VIRTUAL LABORATORIES</span><h2>اختار المعمل حسب المادة</h2><p>كل مادة في مساحة مستقلة للوصول السريع للتجارب والنماذج.</p></div></div>

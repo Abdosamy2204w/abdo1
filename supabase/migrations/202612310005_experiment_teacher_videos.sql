@@ -8,7 +8,6 @@ create table if not exists public.experiment_video_assignments (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (course_id, experiment_key),
-  unique (lesson_id)
 );
 
 create index if not exists experiment_video_assignments_experiment_idx

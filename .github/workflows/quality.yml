@@ -3,9 +3,11 @@ name: Quality checks
 on:
   pull_request:
     branches:
+      - main
       - feature/platform-redesign-5000-users
   push:
     branches:
+      - main
       - feature/10k-learning-expansion-phase-01
       - rebuild/edulab-green-reference
 
